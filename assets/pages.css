@@ -16,7 +16,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 32px; view-transition-name: top; height: 72px; padding-inline: max(var(--side), calc((100vw - 1360px) / 2 + var(--side))); background: linear-gradient(var(--page) 55%, transparent); }
 .top a { text-decoration: none; }
-.word { display: flex; align-items: center; min-height: 44px; font-weight: 300; font-size: 28px; letter-spacing: -0.02em; margin-right: auto; }
+.top .word { margin-right: auto; }
 .top nav { gap: 0; }
 .top nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 14px; color: var(--quiet); font-size: 16px; }
 .top nav a:hover, .top nav a[aria-current] { color: var(--text); }
@@ -259,8 +259,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-@media (max-width: 389px) {
+@media (max-width: 439px) {
   .top { gap: 12px; }
   .top .pill { padding: 0 16px; }
   .top .pill span { display: none; }
+  .word { gap: 7px; }
+  .word img { height: 32px; }
+}
+@media (max-width: 349px) {
+  .top .pill { display: none; }
 }
