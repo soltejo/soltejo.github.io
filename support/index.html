@@ -65,7 +65,32 @@
       <p class="intro">A problem, an idea, or something you did not like. Your message goes straight to the founder.</p>
     </div>
     <div>
-      <p class="intro" style="margin-top:0!important">The form opens here soon. If you already use Soltejo, you can write to us now: in the app, open Profile, then Help and complaints.</p>
+      <form class="form" data-send="/site/messages">
+        <fieldset>
+          <legend>What is it about?</legend>
+          <div class="choice">
+            <label><input type="radio" name="kind" value="help" checked><span>I need help</span></label>
+            <label><input type="radio" name="kind" value="feedback"><span>I have feedback</span></label>
+          </div>
+        </fieldset>
+        <label for="m-name">Your name</label>
+        <input id="m-name" name="name" autocomplete="name" required minlength="2" maxlength="60">
+        <label for="m-email">Email address <span data-when="feedback" hidden>(if you want an answer)</span></label>
+        <input id="m-email" name="email" type="email" autocomplete="email" required maxlength="254" data-required-when="help">
+        <label for="m-message">Your message</label>
+        <textarea id="m-message" name="message" required minlength="5" maxlength="2000" rows="6"></textarea>
+        <p class="help" data-when="help">For a problem in the app, say what you tapped, what happened, and which phone you have.</p>
+        <div class="trap" aria-hidden="true"><label for="m-website">Leave this empty</label><input id="m-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="pill big" type="submit">Send message</button>
+        <p class="help" data-note role="status">We use your address only to answer you.</p>
+        <p class="help"><a href="/privacy/#website">What we keep</a></p>
+      </form>
+      <noscript><p class="intro">The form needs JavaScript, which is off in this browser.</p></noscript>
+      <div class="sent" tabindex="-1" hidden>
+        <h2>Message received</h2>
+        <p data-if-email>The answer comes by email to <strong data-email></strong>. Look in your spam folder too.</p>
+        <p data-if-no-email hidden>Thank you. You left no email address, so we cannot answer, but we read every message.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -87,5 +112,6 @@
 </footer>
 <!--/FOOT-->
 <script src="/assets/site.js?v=94d116d6"></script>
+<script src="/assets/form.js?v=0f079115"></script>
 </body>
 </html>

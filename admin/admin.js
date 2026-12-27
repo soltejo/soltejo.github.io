@@ -111,7 +111,7 @@
 
   // ---- The page ----
   async function open() {
-    const [list, now, traffic, inbox] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages').catch((e) => { if (e.status !== 404) throw e; $('messages').hidden = true; return { items: [] }; })]);
+    const [list, now, traffic, inbox] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages')]);
     try { localStorage.setItem('soltejo-own-visits', 'off'); } catch { /* storage is blocked */ }
     people = list.items; messages = inbox.items;
     const first = $('desk').hidden;
