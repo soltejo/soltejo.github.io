@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://soltejo.github.io/assets/home/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preload" href="/assets/Jost_300Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=b0c6e899">
+<link rel="stylesheet" href="/assets/pages.css?v=f93e1129">
+<script>document.documentElement.classList.add('js');</script>
+<!--/HEAD-->
+<title>Request beta access | Soltejo</title>
+<meta name="description" content="Ask for a place in the Soltejo beta for Android. It is free, and people are let in one by one.">
+<link rel="canonical" href="https://soltejo.github.io/beta/">
+<meta property="og:title" content="Request beta access | Soltejo">
+<meta property="og:description" content="Ask for a place in the Soltejo beta for Android. It is free, and people are let in one by one.">
+<meta property="og:url" content="https://soltejo.github.io/beta/">
+</head>
+<body class="site" data-page="beta">
+<!--TOP-->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="word" href="/">Soltejo</a>
+  <nav id="menu" aria-label="Pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+  </nav>
+  <a class="pill" href="/beta/" data-open="Get the beta" aria-current="page">Request <span>beta </span>access</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
+</header>
+<!--/TOP-->
+
+<main id="main">
+  <section class="wrap beta">
+    <div class="beta-words">
+      <h1>Put your first plate on</h1>
+      <p class="intro when-soon">The beta is small, so we let people in one by one. It is free.</p>
+      <p class="intro when-open" hidden>The beta is open to everyone, and it is free.</p>
+      <img src="/assets/kettlebell.webp" width="616" height="867" alt="A steel kettlebell with the Soltejo S on it">
+    </div>
+    <div class="when-open" hidden><a class="pill big" href="/download/">Get the Android beta</a></div>
+    <div class="when-soon">
+      <form class="form" data-send="/site/beta-requests">
+        <label for="r-name">Your name</label>
+        <input id="r-name" name="name" autocomplete="name" required minlength="2" maxlength="60">
+        <label for="r-email">Email address</label>
+        <input id="r-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="r-email-help">
+        <p class="help" id="r-email-help">You will sign in to the app with this address.</p>
+        <fieldset>
+          <legend>Your phone</legend>
+          <div class="choice">
+            <label><input type="radio" name="phone" value="android" checked><span>Android</span></label>
+            <label><input type="radio" name="phone" value="iphone"><span>iPhone</span></label>
+          </div>
+        </fieldset>
+        <p class="help" data-when="iphone" aria-live="polite" hidden>There is no iPhone version yet. You can still ask, so we know who is waiting for it.</p>
+        <label for="r-note">Where do you train? <span>(if you like)</span></label>
+        <input id="r-note" name="note" maxlength="200" placeholder="Your gym and area, or at home">
+        <div class="trap" aria-hidden="true"><label for="r-website">Leave this empty</label><input id="r-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="pill big" type="submit">Request beta access</button>
+        <p class="help" data-note role="status">We use this only to answer your request.</p>
+        <p class="help">You must be 13 or over. If you are under 18, ask a parent or guardian first. <a href="/privacy/#website">What we keep</a></p>
+      </form>
+      <noscript><p class="intro">The form needs JavaScript, which is off in this browser.</p></noscript>
+      <div class="sent" tabindex="-1" hidden>
+        <h2>Request received</h2>
+        <p>If there is a place for you, an email with the app link comes to <strong data-email></strong>. Look in your spam folder too.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block after when-soon">
+    <h2>What happens next</h2>
+    <ol class="visit">
+      <li><b>We read your request</b><span>A person does this, not a program.</span></li>
+      <li><b>You get an email</b><span>If there is a place for you, it brings the app link and the steps to install it.</span></li>
+      <li><b>You sign in</b><span>Use the same email address. We send a code to it, so there is no password.</span></li>
+    </ol>
+  </section>
+</main>
+
+<!--FOOT-->
+<footer class="foot">
+  <div class="wrap">
+    <p>Soltejo is made in Hyderabad.</p>
+    <nav aria-label="All pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+    <a href="/download/">Download</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/delete-account/">Delete your account</a>
+    </nav>
+  </div>
+</footer>
+<!--/FOOT-->
+<script src="/assets/site.js?v=94d116d6"></script>
+<script src="/assets/form.js?v=0f079115"></script>
+</body>
+</html>

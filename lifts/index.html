@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--HEAD-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://soltejo.github.io/assets/home/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preload" href="/assets/Jost_300Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=b0c6e899">
+<link rel="stylesheet" href="/assets/pages.css?v=f93e1129">
+<script>document.documentElement.classList.add('js');</script>
+<!--/HEAD-->
+<title>Pick a lift and see what it trains | Soltejo</title>
+<meta name="description" content="Squat, bench, deadlift and more: see the start and end of each lift and the muscles that do the work.">
+<link rel="canonical" href="https://soltejo.github.io/lifts/">
+<meta property="og:title" content="Pick a lift and see what it trains | Soltejo">
+<meta property="og:description" content="Squat, bench, deadlift and more: see the start and end of each lift and the muscles that do the work.">
+<meta property="og:url" content="https://soltejo.github.io/lifts/">
+</head>
+<body class="site" data-page="lifts">
+<!--TOP-->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="word" href="/">Soltejo</a>
+  <nav id="menu" aria-label="Pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/" aria-current="page">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+  </nav>
+  <a class="pill" href="/beta/" data-open="Get the beta">Request <span>beta </span>access</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
+</header>
+<!--/TOP-->
+
+<main id="main">
+  <section class="wrap lifts-page">
+    <h1>Pick a lift. <br>See what it trains.</h1>
+      <div class="lift">
+        <div class="names" id="names" role="group" aria-label="Lifts"><!--NAMES-->
+          <button type="button" data-lift="back-squat" aria-pressed="true">Back squat</button>
+          <button type="button" data-lift="bench-press" aria-pressed="false">Bench press</button>
+          <button type="button" data-lift="deadlift" aria-pressed="false">Deadlift</button>
+          <button type="button" data-lift="pull-up" aria-pressed="false">Pull-up</button>
+          <button type="button" data-lift="overhead-press" aria-pressed="false">Overhead press</button>
+          <button type="button" data-lift="barbell-row" aria-pressed="false">Barbell row</button>
+          <button type="button" data-lift="hip-thrust" aria-pressed="false">Hip thrust</button>
+          <button type="button" data-lift="barbell-curl" aria-pressed="false">Barbell curl</button>
+        <!--/NAMES--></div>
+        <div class="poses">
+          <figure><img id="pose-start" src="/assets/home/lifts/back-squat-start.webp" width="640" height="640" alt="Back squat, start position"><figcaption>Start</figcaption></figure>
+          <figure><img id="pose-end" src="/assets/home/lifts/back-squat-end.webp" width="640" height="640" alt="Back squat, end position"><figcaption>End</figcaption></figure>
+        </div>
+        <div class="bodies" aria-hidden="true">
+          <div class="body" id="front"><img src="/assets/home/body/front.webp" alt="" style="left:7.846%;top:6.077%;width:84.308%"></div>
+          <div class="body" id="back"><img src="/assets/home/body/back.webp" alt="" style="left:8.0%;top:5.692%;width:84.0%"></div>
+        </div>
+        <p class="works" id="works" aria-live="polite"><strong>Glutes and quadriceps</strong> do the work. Lower back, adductors and hamstrings help.</p>
+      </div>
+    <p class="intro">All 171 exercises in the app come with a picture, the steps and the muscles they work.</p>
+  </section>
+  <section class="wrap next">
+    <a class="on" href="/app/">See it in the app</a>
+    <a class="pill big" href="/beta/" data-open="Get the beta">Request beta access</a>
+  </section>
+<!--DATA-->
+<script type="application/json" id="lift-data">{"lifts":{"back-squat":{"name":"Back squat","works":[["glutes","glutes"],["quads","quadriceps"]],"helps":[["lower_back","lower back"],["adductors","adductors"],["hamstrings","hamstrings"]]},"bench-press":{"name":"Bench press","works":[["upper_chest","upper chest"],["mid_lower_chest","lower chest"],["front_delts","front delts"],["triceps","triceps"]],"helps":[]},"deadlift":{"name":"Deadlift","works":[["lower_back","lower back"],["glutes","glutes"],["quads","quadriceps"],["hamstrings","hamstrings"]],"helps":[["traps","traps"],["lats","lats"],["forearms","forearms"]]},"pull-up":{"name":"Pull-up","works":[["lats","lats"]],"helps":[["traps","traps"],["rhomboids","rhomboids"],["biceps","biceps"],["forearms","forearms"]]},"overhead-press":{"name":"Overhead press","works":[["front_delts","front delts"],["side_delts","side delts"],["triceps","triceps"]],"helps":[["serratus","serratus"],["traps","traps"],["abs","abs"]]},"barbell-row":{"name":"Barbell row","works":[["rear_delts","rear delts"],["traps","traps"],["rhomboids","rhomboids"],["lats","lats"]],"helps":[["lower_back","lower back"],["biceps","biceps"]]},"hip-thrust":{"name":"Hip thrust","works":[["glutes","glutes"]],"helps":[["adductors","adductors"],["hamstrings","hamstrings"]]},"barbell-curl":{"name":"Barbell curl","works":[["biceps","biceps"]],"helps":[["forearms","forearms"]]}},"pieces":{"back-forearms":[10.923,37.154,78.154],"back-glutes":[31.077,50.154,37.846],"back-hamstrings":[29.385,59.846,41.231],"back-lats":[33.231,32.154,33.538],"back-lower_back":[38.0,39.385,23.692],"back-rear_delts":[20.0,21.769,60.0],"back-rhomboids":[36.308,27.538,27.538],"back-side_delts":[25.846,21.308,48.615],"back-traps":[28.769,20.0,42.462],"back-triceps":[16.769,28.231,66.615],"front-abs":[39.077,33.462,21.846],"front-adductors":[40.462,51.231,19.077],"front-biceps":[17.846,29.462,64.308],"front-forearms":[11.077,37.308,77.846],"front-front_delts":[23.231,21.692,53.538],"front-mid_lower_chest":[30.615,29.231,38.769],"front-quads":[29.231,52.462,41.538],"front-serratus":[31.846,31.923,36.308],"front-side_delts":[20.308,20.923,59.385],"front-traps":[30.462,20.0,39.077],"front-upper_chest":[33.077,25.231,33.846]}}</script>
+<!--/DATA-->
+</main>
+
+<!--FOOT-->
+<footer class="foot">
+  <div class="wrap">
+    <p>Soltejo is made in Hyderabad.</p>
+    <nav aria-label="All pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/" aria-current="page">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+    <a href="/download/">Download</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/delete-account/">Delete your account</a>
+    </nav>
+  </div>
+</footer>
+<!--/FOOT-->
+<script src="/assets/site.js?v=94d116d6"></script>
+<script src="/assets/lifts.js?v=233b60d4"></script>
+</body>
+</html>

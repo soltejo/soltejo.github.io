@@ -8,9 +8,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#050506">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soltejo-api.onrender.com; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/site.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/site.css?v=b0c6e899">
+<link rel="stylesheet" href="/admin/admin.css?v=367efaf2">
 </head>
 <body>
 <!-- This page holds no data and no addresses. The server decides who may read and change anything. -->
@@ -32,7 +32,7 @@
 
 <div id="desk" hidden>
   <header class="bar">
-    <a href="../">Soltejo</a>
+    <a href="/">Soltejo</a>
     <button class="link" type="button" id="sign-out">Sign out</button>
   </header>
   <main>
@@ -45,6 +45,15 @@
         <button type="button" data-tab="declined" aria-pressed="false">Declined <span></span></button>
       </div>
       <ul class="people" id="people"></ul>
+    </section>
+
+    <section aria-labelledby="messages-title" id="messages">
+      <h2 id="messages-title">Messages</h2>
+      <div class="tabs" id="message-tabs" role="group" aria-label="Show messages">
+        <button type="button" data-tab="new" aria-pressed="true">New <span></span></button>
+        <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
+      </div>
+      <ul class="people" id="message-list"></ul>
     </section>
 
     <section aria-labelledby="traffic-title">
@@ -92,6 +101,6 @@
   </main>
 </div>
 <noscript><main><p>This page needs JavaScript.</p></main></noscript>
-<script src="admin.js"></script>
+<script src="/admin/admin.js?v=e24f4546"></script>
 </body>
 </html>

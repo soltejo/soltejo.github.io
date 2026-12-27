@@ -1,61 +1,137 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!--HEAD-->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy in the Soltejo beta</title>
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="../assets/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050506">
-<link rel="stylesheet" href="../assets/site.css">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://soltejo.github.io/assets/home/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preload" href="/assets/Jost_300Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=b0c6e899">
+<link rel="stylesheet" href="/assets/pages.css?v=f93e1129">
+<script>document.documentElement.classList.add('js');</script>
+<!--/HEAD-->
+<title>Privacy in the Soltejo beta</title>
+<meta name="description" content="What the Soltejo beta keeps about you, what it never does, and how to download or delete your data.">
+<link rel="canonical" href="https://soltejo.github.io/privacy/">
+<meta property="og:title" content="Privacy in the Soltejo beta">
+<meta property="og:description" content="What the Soltejo beta keeps about you, what it never does, and how to download or delete your data.">
+<meta property="og:url" content="https://soltejo.github.io/privacy/">
 </head>
-<body data-page="privacy">
-<main>
-  <nav><a href="../">Soltejo home</a> <a href="../download/">Get the app</a> <a href="../delete-account/">Delete your account</a></nav>
-  <h1>Privacy in the Soltejo beta</h1>
-  <p class="quiet">A plain summary of what the beta app keeps. The full terms and privacy notice are shown in the app before you start, and you agree to them there.</p>
+<body class="site" data-page="privacy">
+<!--TOP-->
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="word" href="/">Soltejo</a>
+  <nav id="menu" aria-label="Pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+  </nav>
+  <a class="pill" href="/beta/" data-open="Get the beta">Request <span>beta </span>access</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
+</header>
+<!--/TOP-->
 
-  <h2>What Soltejo keeps</h2>
-  <ul>
-    <li>The phone number or email address you sign in with. An email sign-in confirms your email only, not a phone number.</li>
-    <li>Your profile: name, goal, experience, training days, birth year, height and weight.</li>
-    <li>Your training plans, workouts, sets and personal records, and the food, water, steps and recovery you log.</li>
-    <li>Your chats with the assistant, until you delete them.</li>
-    <li>Your saved gyms and gym check-ins: one location point per check-in, deleted after 30 days, never a trail.</li>
-  </ul>
+<main id="main">
+  <div class="wrap page-head">
+    <h1>Privacy in the Soltejo beta</h1>
+    <p class="intro">A plain summary of what the beta app keeps. The full terms and privacy notice are shown in the app before you start, and you agree to them there.</p>
+  </div>
 
-  <h2>What it does not do</h2>
-  <ul>
-    <li>It does not sell your data or share it for advertising.</li>
-    <li>Other members cannot see your workouts, body measurements, food, check-ins or contact details. Friends and gym leaderboards are off until you join them, and only for members 18 and over. Friends you accept then see your display name, workouts this week, verified gym days this month and your streak. On a gym's leaderboard, members who joined there see your display name and how many days you checked in.</li>
-    <li>It does not keep the meal photos you scan. A photo goes to Groq, an AI company in the United States, for that one reading, without your name or the place and time saved in it. Groq says it may keep some of it for up to 30 days to fix errors or look into misuse.</li>
-    <li>Location is read only when you check in or look for gyms near you, and only while the app is open. There is one exception, and it is off until you turn it on: with check-in for a closed app, your phone also notices when you reach a gym you chose.</li>
-    <li>No real payments, no expert consultations and no medical report uploads in the beta.</li>
-  </ul>
+  <section class="light">
+    <div class="wrap block">
+      <div class="facts">
+        <div><h2 class="small">A point, not a trail</h2><p>Each check-in keeps one location point, deleted after 30 days. Soltejo never records where else you go.</p></div>
+        <div><h2 class="small">Never sold</h2><p>Your data is not sold, and not shared for advertising.</p></div>
+        <div><h2 class="small">Private until you decide</h2><p>Friends and gym leaderboards are off until you join them, and you can leave at any time.</p></div>
+        <div><h2 class="small">Yours to take or delete</h2><p>Download everything Soltejo holds about you, or delete your account, from inside the app.</p></div>
+      </div>
+    </div>
+  </section>
 
-  <h2 id="website">On this website</h2>
-  <ul>
-    <li>If you ask for beta access, Soltejo keeps your name, email address, phone type and, if you wrote it, where you train. It is used only to answer you and to let your email address into the app. Requests that are not approved are deleted after 180 days. An approved request is deleted together with your account.</li>
-    <li>Visits are counted on Soltejo's own server: the page, the day, the website you came from, and whether you use a phone or a computer. To count each person once a day, your internet address and browser are turned into a code that changes every day. The address itself is not kept with it, and nobody can be followed from one day to the next. Counts are deleted after 400 days.</li>
-    <li>There are no cookies, no advertising and no outside trackers. If your browser asks websites not to track you, your visit is not counted. GitHub, which hosts these pages, may log internet addresses to keep its service safe.</li>
-  </ul>
-
-  <h2>Your choices</h2>
-  <ul>
-    <li>Download everything Soltejo holds about you: in the app, Profile, then Privacy and data, then Download my data.</li>
-    <li>Delete your account and its data: Profile, then Privacy and data, then Delete my account.</li>
-    <li>Sign out of every phone at once: Profile, then Privacy and data, then Log out everywhere.</li>
-    <li>Turn location for gym check-in on or off any time in Profile, then Privacy and data.</li>
-  </ul>
-
-  <h2>Where your data is stored</h2>
-  <p>On the Soltejo beta server and its PostgreSQL database, hosted in Singapore, over encrypted (HTTPS) connections only. The free database keeps a 6-hour restore window, and the team takes its own regular backup copies. If beta data ever has to be reset, you will be told well before it happens.</p>
-
-  <h2>Questions or complaints</h2>
-  <p>In the app, open Profile, then Help and complaints. Every complaint gets a reference number and an answer.</p>
-
-  <footer>Beta summary, December 2026. The legal text of the terms and privacy notice is being reviewed before the full launch.</footer>
+  <section class="wrap split row">
+    <h2>What Soltejo keeps</h2>
+    <div class="text">
+      <ul>
+        <li>The phone number or email address you sign in with. An email sign-in confirms your email only, not a phone number.</li>
+        <li>Your profile: name, goal, experience, training days, birth year, height and weight.</li>
+        <li>Your training plans, workouts, sets and personal records, and the food, water, steps and recovery you log.</li>
+        <li>Your chats with the assistant, until you delete them.</li>
+        <li>Your saved gyms and gym check-ins: one location point per check-in, deleted after 30 days, never a trail.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap split row">
+    <h2>What it does not do</h2>
+    <div class="text">
+      <ul>
+        <li>It does not sell your data or share it for advertising.</li>
+        <li>Other members cannot see your workouts, body measurements, food, check-ins or contact details. Friends and gym leaderboards are off until you join them, and only for members 18 and over. Friends you accept then see your display name, workouts this week, verified gym days this month and your streak. On a gym's leaderboard, members who joined there see your display name and how many days you checked in.</li>
+        <li>It does not keep the meal photos you scan. A photo goes to Groq, an AI company in the United States, for that one reading, without your name or the place and time saved in it. Groq says it may keep some of it for up to 30 days to fix errors or look into misuse.</li>
+        <li>Location is read only when you check in or look for gyms near you, and only while the app is open. There is one exception, and it is off until you turn it on: with check-in for a closed app, your phone also notices when you reach a gym you chose.</li>
+        <li>No real payments, no expert consultations and no medical report uploads in the beta.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap split row" id="website">
+    <h2>On this website</h2>
+    <div class="text">
+      <ul>
+        <li>If you ask for beta access, Soltejo keeps your name, email address, phone type and, if you wrote it, where you train. It is used only to answer you and to let your email address into the app. Requests that are not approved are deleted after 180 days. An approved request is deleted together with your account.</li>
+        <li>If you write to us on the support page, Soltejo keeps your name, your message and, if you gave it, your email address. It is used only to help you and to improve the app, and deleted after 180 days.</li>
+        <li>Visits are counted on Soltejo's own server: the page, the day, the website you came from, and whether you use a phone or a computer. To count each person once a day, your internet address and browser are turned into a code that changes every day. The address itself is not kept with it, and nobody can be followed from one day to the next. Counts are deleted after 400 days.</li>
+        <li>There are no cookies, no advertising and no outside trackers. If your browser asks websites not to track you, your visit is not counted. GitHub, which hosts these pages, may log internet addresses to keep its service safe.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap split row">
+    <h2>Your choices</h2>
+    <div class="text">
+      <ul>
+        <li>Download everything Soltejo holds about you: in the app, Profile, then Privacy and data, then Download my data.</li>
+        <li>Delete your account and its data: Profile, then Privacy and data, then Delete my account.</li>
+        <li>Sign out of every phone at once: Profile, then Privacy and data, then Log out everywhere.</li>
+        <li>Turn location for gym check-in on or off any time in Profile, then Privacy and data.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap split row">
+    <h2>Where your data is stored</h2>
+    <div class="text">
+      <p>On the Soltejo beta server and its PostgreSQL database, hosted in Singapore, over encrypted (HTTPS) connections only. The free database keeps a 6-hour restore window, and the team takes its own regular backup copies. If beta data ever has to be reset, you will be told well before it happens.</p>
+    </div>
+  </section>
+  <section class="wrap split row">
+    <h2>Questions or complaints</h2>
+    <div class="text">
+      <p>In the app, open Profile, then Help and complaints. Every complaint gets a reference number and an answer. If you cannot open the app, <a href="/support/#write">write to us here</a>.</p>
+    </div>
+  </section>
+  <div class="wrap quiet last"><p>Beta summary, December 2026. The legal text of the terms and privacy notice is being reviewed before the full launch.</p></div>
 </main>
-<script src="../assets/site.js"></script>
+
+<!--FOOT-->
+<footer class="foot">
+  <div class="wrap">
+    <p>Soltejo is made in Hyderabad.</p>
+    <nav aria-label="All pages">
+    <a href="/check-in/">Check-in</a>
+    <a href="/lifts/">Lifts</a>
+    <a href="/app/">The app</a>
+    <a href="/support/">Support</a>
+    <a href="/download/">Download</a>
+    <a href="/privacy/" aria-current="page">Privacy</a>
+    <a href="/delete-account/">Delete your account</a>
+    </nav>
+  </div>
+</footer>
+<!--/FOOT-->
+<script src="/assets/site.js?v=94d116d6"></script>
 </body>
 </html>

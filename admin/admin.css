@@ -38,6 +38,9 @@ input:focus-visible, summary:focus-visible { outline: 2px solid var(--text); out
 .people p { margin: 2px 0 0; overflow-wrap: anywhere; }
 .people .quiet, .people .bad { font-size: 16px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+#messages .tabs { margin-top: 12px; }
+.said { white-space: pre-line; max-width: 68ch; margin: 10px 0 !important; }
+a.pill { display: inline-flex; align-items: center; text-decoration: none; }
 .empty { display: block !important; color: var(--quiet); }
 
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; }

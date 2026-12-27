@@ -1,13 +1,5 @@
-/* The two things a visitor can do on the home page: load the bar, and pick a lift. The page reads well without this file. */
+/* The bar on the home page: slide to check in, and a gold plate goes on. The page reads well without this file. */
 {
-  // People ask for access until release.json says the download is open to everyone.
-  fetch('release.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((rel) => {
-    if (!rel || rel.open !== true) return;
-    for (const a of document.querySelectorAll('[data-open]')) { a.textContent = a.dataset.open; a.href = 'download/'; }
-    for (const el of document.querySelectorAll('.when-soon')) el.hidden = true;
-    for (const el of document.querySelectorAll('.when-open')) el.hidden = false;
-  }).catch(() => {});
-
   const $ = (id) => document.getElementById(id);
   const GOAL = 5;
 
@@ -45,37 +37,7 @@
   handle.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkIn(); } });
   $('again').addEventListener('click', () => { on = 0; show(); say(); home(); handle.focus({ preventScroll: true }); });
 
-  // The lifts. Regions and their places are written by distribution/home-page/pack.py from the app's own exercise catalogue.
-  const { lifts, pieces } = JSON.parse($('lift-data').textContent);
-  const names = $('names'), sides = { front: $('front'), back: $('back') };
-  const drawn = {};
-  const gold = (side, region) => {
-    const key = side + '-' + region;
-    if (!drawn[key]) {
-      const [left, top, width] = pieces[key], img = new Image();
-      img.className = 'gold'; img.alt = ''; img.src = 'assets/home/body/' + key + '.webp';
-      img.style.cssText = `left:${left}%;top:${top}%;width:${width}%`;
-      sides[side].append(img); drawn[key] = img;
-    }
-    return drawn[key];
-  };
-  const list = (words) => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
-  const first = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const pick = (id) => {
-    const lift = lifts[id];
-    for (const b of names.children) b.setAttribute('aria-pressed', String(b.dataset.lift === id));
-    for (const end of ['start', 'end']) { const im = $('pose-' + end); im.src = `assets/home/lifts/${id}-${end}.webp`; im.alt = `${lift.name}, ${end} position`; }
-    const lit = {};
-    for (const side of ['front', 'back']) {
-      for (const [r] of lift.works) if (pieces[side + '-' + r]) lit[side + '-' + r] = 1;
-      for (const [r] of lift.helps) if (pieces[side + '-' + r]) lit[side + '-' + r] = 0.34;
-    }
-    for (const key of Object.keys(lit)) gold(...key.split(/-(.*)/).slice(0, 2));
-    requestAnimationFrame(() => { for (const key of Object.keys(drawn)) drawn[key].style.opacity = lit[key] || 0; });
-    const works = lift.works.map((r) => r[1]), helps = lift.helps.map((r) => r[1]), strong = document.createElement('strong');
-    strong.textContent = first(list(works));
-    $('works').replaceChildren(strong, ` ${works.length > 1 || /s$/.test(works[0]) ? 'do' : 'does'} the work.` + (helps.length ? ` ${first(list(helps))} help${helps.length > 1 || /s$/.test(helps[0]) ? '' : 's'}.` : ''));
-  };
-  names.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.lift); });
-  pick('back-squat');
+  // Addresses from when the whole site was one page.
+  const moved = { '#request': '/beta/', '#check-in': '/check-in/', '#lifts': '/lifts/', '#app': '/app/', '#ranks': '/app/#ranks', '#privacy': '/privacy/', '#questions': '/support/' }[location.hash];
+  if (moved) location.replace(moved);
 }

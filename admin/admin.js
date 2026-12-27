@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const stored = { get: () => { try { return localStorage.getItem(KEEP); } catch { return memory; } }, set: (v) => { memory = v; try { if (v) localStorage.setItem(KEEP, v); else localStorage.removeItem(KEEP); } catch { /* storage is blocked: signed in until the page closes */ } } };
-  let memory = null, access = null, requestId = null, tab = 'pending', days = 30, people = [], settings = {};
+  let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', days = 30, people = [], messages = [], settings = {};
 
   // ---- Talking to the server ----
   class Refused extends Error { constructor(status, code, details) { super(code); Object.assign(this, { status, code, details }); } }
@@ -58,7 +58,7 @@
     EMAIL_UNAVAILABLE: 'The email could not be sent. Try again in a minute.',
     APP_LINK_MISSING: 'Save the app link first. It is at the bottom of this page.',
     RATE_LIMITED: 'Too many taps in a short time. Wait a minute and try again.',
-    NOT_FOUND: 'That request is no longer there.',
+    NOT_FOUND: 'That is no longer there.',
     VALIDATION_FAILED: 'The server did not accept that. Check it and try again.',
   })[e.code] ?? 'That did not work. Try again in a minute.';
   const number = (n) => n.toLocaleString('en-IN');
@@ -68,8 +68,8 @@
 
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
-    access = null; stored.set(null); people = [];
-    $('people').replaceChildren(); $('table').replaceChildren();
+    access = null; stored.set(null); people = []; messages = [];
+    $('people').replaceChildren(); $('message-list').replaceChildren(); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
     say(text, bad);
@@ -111,12 +111,15 @@
 
   // ---- The page ----
   async function open() {
-    const [list, now, traffic] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days)]);
+    const [list, now, traffic, inbox] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages').catch((e) => { if (e.status !== 404) throw e; $('messages').hidden = true; return { items: [] }; })]);
     try { localStorage.setItem('soltejo-own-visits', 'off'); } catch { /* storage is blocked */ }
-    people = list.items;
+    people = list.items; messages = inbox.items;
+    const first = $('desk').hidden;
     $('signin').hidden = true; $('desk').hidden = false;
     say('');
-    showSettings(now); showPeople(); showTraffic(traffic);
+    showSettings(now); showPeople(); showMessages(); showTraffic(traffic);
+    // The emails about messages link straight to them.
+    if (first && location.hash === '#messages') $('messages').scrollIntoView();
   }
 
   function showPeople() {
@@ -131,6 +134,11 @@
     $('people').replaceChildren(...(shown.length ? shown.map(person) : [el('li', { className: 'empty', textContent: none[tab] })]));
   }
   const button = (label, className, work) => { const b = el('button', { type: 'button', className, textContent: label }); b.addEventListener('click', () => busy(b, () => work(b))); return b; };
+  // Asks once more on the button itself before anything is deleted.
+  const remover = (work) => button('Delete', 'link', async (b) => {
+    if (b.dataset.sure !== 'yes') { b.dataset.sure = 'yes'; b.textContent = 'Delete for good?'; return; }
+    await work();
+  });
   function person(p) {
     const lines = [el('b', { textContent: p.name }), el('p', { textContent: p.email })];
     const facts = [p.phone === 'iphone' ? 'iPhone, which the app does not run on yet.' : 'Android.'];
@@ -153,8 +161,7 @@
     });
     const decline = (label) => button(label, 'pill dark', change('decline', () => p.joinedAt
       ? `${p.name} is declined, but still has an account. To pause it, open Beta admin in the app.` : `${p.name} is declined. No email was sent.`));
-    const remove = button('Delete', 'link', async (b) => {
-      if (b.dataset.sure !== 'yes') { b.dataset.sure = 'yes'; b.textContent = 'Delete for good?'; return; }
+    const remove = remover(async () => {
       await admin('DELETE', `/requests/${p.id}`);
       people = people.filter((x) => x !== p);
       showPeople();
@@ -166,6 +173,40 @@
     return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' }, ...actions));
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; showPeople(); } });
+
+  function showMessages() {
+    for (const b of $('message-tabs').children) {
+      b.setAttribute('aria-pressed', String(b.dataset.tab === messageTab));
+      b.lastElementChild.textContent = number(messages.filter((m) => m.status === b.dataset.tab).length);
+    }
+    const shown = messages.filter((m) => m.status === messageTab);
+    const none = { new: 'Questions and feedback from the support page appear here, and you get an email for each one.', done: 'Messages you mark as done appear here.' };
+    $('message-list').replaceChildren(...(shown.length ? shown.map(message) : [el('li', { className: 'empty', textContent: none[messageTab] })]));
+  }
+  function message(m) {
+    const lines = [
+      el('b', { textContent: m.name }),
+      el('p', { className: 'quiet', textContent: `${m.kind === 'help' ? 'Needs help' : 'Feedback'}. Sent ${at(m.createdAt)}.` }),
+      el('p', { className: 'said', textContent: m.message }),
+      el('p', m.email ? { textContent: m.email } : { className: 'quiet', textContent: 'They left no email address.' }),
+    ];
+    const actions = [];
+    if (m.email) {
+      const quote = m.message.length > 600 ? m.message.slice(0, 600) + '…' : m.message;
+      const body = `Hi ${m.name},\n\n\n\nYou wrote:\n${quote}`;
+      actions.push(el('a', { className: 'pill', textContent: 'Reply by email', href: `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Your message to Soltejo')}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}` }));
+    }
+    const move = (path, words) => async () => { Object.assign(m, await admin('POST', `/messages/${m.id}/${path}`)); showMessages(); say(words); };
+    actions.push(m.status === 'new' ? button('Mark as done', 'pill dark', move('done', `The message from ${m.name} is done.`)) : button('Mark as new', 'pill dark', move('reopen', `The message from ${m.name} is new again.`)));
+    actions.push(remover(async () => {
+      await admin('DELETE', `/messages/${m.id}`);
+      messages = messages.filter((x) => x !== m);
+      showMessages();
+      say(`The message from ${m.name} is deleted.`);
+    }));
+    return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' }, ...actions));
+  }
+  $('message-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { messageTab = b.dataset.tab; showMessages(); } });
 
   function showTraffic({ days: byDay, totals, pages, sources, devices }) {
     for (const b of $('ranges').children) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
@@ -192,7 +233,7 @@
       const top = Math.max(1, ...rows.map((r) => r[1]));
       $(id).replaceChildren(...(rows.length ? rows.map(([name, n]) => { const i = el('i'); i.style.width = `${(n / top) * 100}%`; return el('li', {}, el('span', { textContent: name }), el('span', { textContent: number(n) }), i); }) : [el('li', { className: 'empty', textContent: none })]));
     };
-    const known = { home: 'Home', download: 'Download', privacy: 'Privacy', 'delete-account': 'Delete your account', phone: 'Phone', computer: 'Computer' };
+    const known = { home: 'Home', 'check-in': 'Check-in', lifts: 'Lifts', app: 'The app', beta: 'Request beta access', support: 'Support', download: 'Download', privacy: 'Privacy', 'delete-account': 'Delete your account', phone: 'Phone', computer: 'Computer' };
     bars('sources', sources.map((s) => [s.source, s.visitors]), 'Nobody came from another website yet. Links opened from WhatsApp and typed addresses cannot be told apart.');
     bars('pages', pages.map((p) => [known[p.page], p.views]), 'No pages opened yet.');
     bars('devices', devices.map((d) => [known[d.device], d.visitors]), 'No visitors yet.');
