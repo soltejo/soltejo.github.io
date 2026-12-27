@@ -1,8 +1,11 @@
 /* The two things a visitor can do on the home page: load the bar, and pick a lift. The page reads well without this file. */
 {
-  // The buttons say "Coming soon" until release.json says the download is open.
+  // People ask for access until release.json says the download is open to everyone.
   fetch('release.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((rel) => {
-    if (rel && rel.open === true) for (const a of document.querySelectorAll('[data-open]')) a.textContent = a.dataset.open;
+    if (!rel || rel.open !== true) return;
+    for (const a of document.querySelectorAll('[data-open]')) { a.textContent = a.dataset.open; a.href = 'download/'; }
+    for (const el of document.querySelectorAll('.when-soon')) el.hidden = true;
+    for (const el of document.querySelectorAll('.when-open')) el.hidden = false;
   }).catch(() => {});
 
   const $ = (id) => document.getElementById(id);

@@ -20,7 +20,6 @@
   .download { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin-top: 32px; border-radius: 30px; background: var(--text); color: var(--page); font-weight: 500; font-size: 18px; text-decoration: none; }
   .download:hover { background: #D2D2CF; }
   .download:active { background: #C4C4C1; }
-  .soon { min-height: 60px; margin: 32px 0 0; display: grid; place-items: center; border-radius: 30px; box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.3); font-weight: 500; font-size: 18px; }
   .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin-top: 18px; color: var(--quiet); font-size: 15px; }
   .meta b { color: var(--text); font-weight: 400; }
   .notice { margin-top: 14px; text-align: center; color: var(--quiet); font-size: 15px; }
@@ -38,21 +37,21 @@
   @media (prefers-reduced-motion: reduce) { .hero img { animation: none; } }
 </style>
 </head>
-<body>
+<body data-page="download">
 <main>
   <header class="hero">
     <img src="../assets/kettlebell.webp" width="616" height="867" alt="A steel kettlebell with the Soltejo S on it">
     <div class="floor"></div>
     <h1>Soltejo</h1>
-    <span class="quiet when-soon">Coming soon to Android</span>
+    <span class="quiet when-soon">Android beta, by invitation</span>
     <span class="quiet when-open" hidden>Beta for Android</span>
   </header>
 
   <p class="lede">Check in at your gym, log every set, and see your strength grow week by week.</p>
 
   <section class="when-soon" aria-label="Download">
-    <p class="soon">Coming soon</p>
-    <p class="notice">The download opens on this page. It will need Android 8.0 or newer. There is no iPhone version yet.</p>
+    <a class="download" href="../#request">Request beta access</a>
+    <p class="notice">The beta is small, so we let people in one by one. If you are approved, the app link comes by email. It needs Android 8.0 or newer. There is no iPhone version yet.</p>
   </section>
 
   <!-- Everything below opens by itself when release.json has "open": true. -->
@@ -101,8 +100,9 @@
     <p>Soltejo is made in Hyderabad.</p>
   </footer>
 </main>
+<script src="../assets/site.js"></script>
 <script>
-  // Version details come from release.json, which is updated with every new APK. The page says "Coming soon" without it.
+  // Version details come from release.json, which is updated with every new APK. Without it, the page asks people to request access.
   fetch('../release.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((rel) => {
     if (!rel) return;
     if (rel.open === true) {
