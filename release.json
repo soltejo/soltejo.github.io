@@ -1,0 +1,17 @@
+{
+  "open": false,
+  "version": "1.1.0-beta.2",
+  "versionCode": 3,
+  "buildDate": "2026-11-12",
+  "minAndroid": "Android 8.0 or newer",
+  "apkFile": "Soltejo-beta.apk",
+  "apkUrl": "https://github.com/soltejo/soltejo.github.io/releases/latest/download/Soltejo-beta.apk",
+  "sizeMb": null,
+  "sha256": "",
+  "supportEmail": "",
+  "notes": [
+    "Updates now arrive by themselves: after this install, new versions download in the background and Soltejo offers a quick restart.",
+    "Install it over your current Soltejo. You stay signed in and your workouts, gyms and plans are kept.",
+    "Sign up with a code, plan and log workouts, save gyms and check in by GPS."
+  ]
+}

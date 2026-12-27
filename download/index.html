@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soltejo for Android</title>
+<meta name="description" content="Soltejo beta: verified gym check-ins, workout logging and steady progress, on Android.">
+<meta name="theme-color" content="#050506">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  /* The kettlebell from the app icon, standing in the dark. It is the only picture on the page. */
+  .hero { display: grid; justify-items: center; text-align: center; padding-top: 8px; }
+  .hero img { width: min(58vw, 280px); height: auto; animation: light 1200ms ease-out both; }
+  .floor { width: min(86vw, 460px); height: 46px; margin-top: -26px; z-index: -1; background: radial-gradient(closest-side, rgba(244, 244, 242, 0.16), transparent); }
+  @keyframes light { from { opacity: 0; filter: brightness(0.2); } to { opacity: 1; filter: none; } }
+  .hero h1 { font-size: clamp(56px, 17vw, 88px); line-height: 1.05; margin: 8px 0 4px; }
+  .lede { font-size: 20px; line-height: 1.5; max-width: 32ch; margin: 20px auto 0; text-align: center; }
+  .download { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin-top: 32px; border-radius: 30px; background: var(--text); color: var(--page); font-weight: 500; font-size: 18px; text-decoration: none; }
+  .download:hover { background: #D2D2CF; }
+  .download:active { background: #C4C4C1; }
+  .soon { min-height: 60px; margin: 32px 0 0; display: grid; place-items: center; border-radius: 30px; box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.3); font-weight: 500; font-size: 18px; }
+  .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin-top: 18px; color: var(--quiet); font-size: 15px; }
+  .meta b { color: var(--text); font-weight: 400; }
+  .notice { margin-top: 14px; text-align: center; color: var(--quiet); font-size: 15px; }
+
+  .steps { list-style: none; counter-reset: s; padding: 0; }
+  .steps li { counter-increment: s; position: relative; margin: 0; padding: 18px 0 18px 52px; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 10px; font-weight: 300; font-size: 32px; line-height: 1.3; color: var(--quiet); }
+  .steps strong { font-weight: 500; }
+  .steps p { margin: 2px 0 0; color: var(--quiet); font-size: 16px; }
+
+  .hash { display: flex; gap: 12px; align-items: flex-start; }
+  .hash code { flex: 1; min-width: 0; word-break: break-all; font: 400 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .hash button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #232326; color: var(--text); font: 500 15px Jost, sans-serif; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .hero img { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="../assets/kettlebell.webp" width="616" height="867" alt="A steel kettlebell with the Soltejo S on it">
+    <div class="floor"></div>
+    <h1>Soltejo</h1>
+    <span class="quiet when-soon">Coming soon to Android</span>
+    <span class="quiet when-open" hidden>Beta for Android</span>
+  </header>
+
+  <p class="lede">Check in at your gym, log every set, and see your strength grow week by week.</p>
+
+  <section class="when-soon" aria-label="Download">
+    <p class="soon">Coming soon</p>
+    <p class="notice">The download opens on this page. It will need Android 8.0 or newer. There is no iPhone version yet.</p>
+  </section>
+
+  <!-- Everything below opens by itself when release.json has "open": true. -->
+  <div class="when-open" hidden>
+  <section aria-label="Download">
+    <a class="download" id="apk" href="https://github.com/soltejo/soltejo.github.io/releases/latest/download/Soltejo-beta.apk" download>Download the Android app</a>
+    <div class="meta">
+      <span>Version <b id="version">1.1.0-beta.1</b></span>
+      <span id="built-wrap" hidden>Built <b id="built"></b></span>
+      <span id="size-wrap" hidden>Size <b id="size"></b></span>
+      <span>Needs <b id="android">Android 8.0 or newer</b></span>
+    </div>
+    <p class="notice">Not on the Play Store yet, so Android asks you once to allow the download. iPhone is not available in this beta.</p>
+  </section>
+
+  <h2>Install it</h2>
+  <ol class="steps">
+    <li><strong>Download the app</strong><p>Tap Download the Android app. If Chrome says the file can be harmful, tap Download anyway: it says this for every app that is not from the Play Store.</p></li>
+    <li><strong>Open the file</strong><p>Open Soltejo-beta.apk from the download notification, or from Files, then Downloads.</p></li>
+    <li><strong>Allow this one install</strong><p>If Android asks, tap Settings and turn on Allow from this source for Chrome or Files only. Leave Play Protect on. You can turn the setting off again after installing.</p></li>
+    <li><strong>Install and open Soltejo</strong><p>Tap Install, then Open. Sign up with the code we email you and finish your profile.</p></li>
+  </ol>
+
+  <h2>Updates</h2>
+  <p>New beta versions appear on this same page. Download and install over the old one: your account and workouts stay as they are, because they are saved on the Soltejo server.</p>
+
+  <section aria-labelledby="check-title" id="check" hidden>
+    <h2 id="check-title">Check the file (optional)</h2>
+    <p>The SHA-256 fingerprint of this version. A file with any other fingerprint is not from Soltejo.</p>
+    <div class="hash"><code id="sha"></code><button type="button" id="copy">Copy</button></div>
+  </section>
+
+  <h2>What beta means</h2>
+  <ul>
+    <li>Features may change, and some are not finished yet.</li>
+    <li>Your data is kept. If beta data ever has to be reset, you will be told well before it happens.</li>
+    <li>No real payments and no expert consultations in the beta.</li>
+    <li>The first time you open the app after a quiet spell, it can take up to a minute to connect while the free server wakes up.</li>
+  </ul>
+  </div>
+
+  <footer>
+    <p><a href="../">Soltejo home</a></p>
+    <p><a href="../privacy/">Privacy in the beta</a>: what Soltejo keeps, and how to download or delete it.</p>
+    <p id="support" class="when-open" hidden>Help: in the app, open Profile, then Help and complaints.</p>
+    <p>Soltejo is made in Hyderabad.</p>
+  </footer>
+</main>
+<script>
+  // Version details come from release.json, which is updated with every new APK. The page says "Coming soon" without it.
+  fetch('../release.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((rel) => {
+    if (!rel) return;
+    if (rel.open === true) {
+      for (const el of document.querySelectorAll('.when-soon')) el.hidden = true;
+      for (const el of document.querySelectorAll('.when-open')) el.hidden = false;
+    }
+    const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+    set('version', rel.version);
+    set('android', rel.minAndroid);
+    if (rel.apkUrl) document.getElementById('apk').href = rel.apkUrl;
+    if (rel.buildDate) { set('built', new Date(rel.buildDate + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })); document.getElementById('built-wrap').hidden = false; }
+    if (rel.sizeMb) { set('size', rel.sizeMb + ' MB'); document.getElementById('size-wrap').hidden = false; }
+    if (/^[0-9a-f]{64}$/i.test(rel.sha256 || '')) { set('sha', rel.sha256.toLowerCase()); document.getElementById('check').hidden = false; }
+    if (rel.supportEmail) {
+      const p = document.getElementById('support');
+      p.textContent = 'Help: in the app, open Profile, then Help and complaints, or write to ';
+      const a = document.createElement('a'); a.href = 'mailto:' + rel.supportEmail; a.textContent = rel.supportEmail; p.appendChild(a); p.append('.');
+    }
+  }).catch(() => {});
+  document.getElementById('copy').addEventListener('click', (e) => {
+    const t = document.getElementById('sha').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { e.target.textContent = 'Copied'; }).catch(() => { e.target.textContent = 'Select and copy'; });
+  });
+</script>
+</body>
+</html>
