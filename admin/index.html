@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soltejo-api.onrender.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/site.css?v=d0168b7f">
-<link rel="stylesheet" href="/admin/admin.css?v=0b99fc65">
+<link rel="stylesheet" href="/admin/admin.css?v=d130d5b8">
 </head>
 <body>
 <!-- This page holds no data and no addresses. The server decides who may read and change anything. -->
@@ -57,6 +57,25 @@
       <ul class="people" id="message-list"></ul>
     </section>
 
+    <section aria-labelledby="premium-title" id="premium">
+      <h2 id="premium-title">Free Premium</h2>
+      <p class="quiet">Your own account always has Premium. Everybody else has it only when you add them here. It ends by itself after the last day, or when you take it back.</p>
+      <form id="premium-form">
+        <div class="fields">
+          <div><label for="premium-email">Email address they use in the app</label><input id="premium-email" type="email" list="premium-known" required maxlength="254" autocomplete="off"></div>
+          <div><label for="premium-until">Last day</label><input id="premium-until" type="date" required></div>
+          <button class="pill" type="submit">Give free Premium</button>
+        </div>
+        <datalist id="premium-known"></datalist>
+      </form>
+      <p class="message" id="premium-message" role="status"></p>
+      <h3 id="premium-count"></h3>
+      <ul class="people" id="premium-list" aria-labelledby="premium-count"></ul>
+      <div id="premium-all" hidden>
+        <p class="quiet">On launch day, take back every gift at once. Nobody loses their workouts or past visits. People with more than 2 saved gyms keep their first 2.</p>
+      </div>
+    </section>
+
     <section aria-labelledby="traffic-title">
       <div class="head">
         <h2 id="traffic-title">Website traffic</h2>
@@ -89,8 +108,11 @@
       <h2 id="access-title">Access to the app</h2>
       <form id="link-form">
         <label for="app-link">App link sent to approved people</label>
-        <div class="row"><input id="app-link" type="url" required maxlength="500" placeholder="https://" pattern="https://.*"><button class="pill" type="submit">Save link</button></div>
+        <input id="app-link" type="url" required maxlength="500" placeholder="https://" pattern="https://.*">
         <p class="quiet">Paste the download link of your newest APK here. Change it when you make a new one.</p>
+        <label for="app-runtime">Runtime number of that APK</label>
+        <div class="row"><input id="app-runtime" type="number" inputmode="numeric" min="1" max="9999" step="1" aria-describedby="runtime-help"><button class="pill" type="submit">Save</button></div>
+        <p class="quiet" id="runtime-help">Expo shows it as Runtime version on the page of the build. Members whose app has a lower number see “Update Soltejo” with this link. Leave it empty to ask nobody.</p>
       </form>
       <fieldset id="who">
         <legend>Who can create an account in the app</legend>
@@ -98,10 +120,18 @@
         <label><input type="radio" name="who" value="anyone"> Anyone who has the app</label>
         <p class="quiet">People who already have an account can always sign in.</p>
       </fieldset>
+      <fieldset id="split">
+        <legend>What people without Premium can use</legend>
+        <label><input type="radio" name="split" value="all"> Everything (while testing)</label>
+        <label><input type="radio" name="split" value="free"> Only the free features</label>
+        <p class="quiet">Choose the second one when people can buy Premium in the app, and not before. Until then they would lose features with no way to get them back. You can switch back at any time.</p>
+        <button class="pill dark" type="button" id="split-yes" hidden>Yes, start the free plan now</button>
+        <p class="message" id="split-message" role="status"></p>
+      </fieldset>
     </section>
   </main>
 </div>
 <noscript><main><p>This page needs JavaScript.</p></main></noscript>
-<script src="/admin/admin.js?v=1c4f2e56"></script>
+<script src="/admin/admin.js?v=75bd85c1"></script>
 </body>
 </html>

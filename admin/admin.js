@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const stored = { get: () => { try { return localStorage.getItem(KEEP); } catch { return memory; } }, set: (v) => { memory = v; try { if (v) localStorage.setItem(KEEP, v); else localStorage.removeItem(KEEP); } catch { /* storage is blocked: signed in until the page closes */ } } };
-  let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', days = 30, people = [], messages = [], settings = {};
+  let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', days = 30, people = [], messages = [], gifts = [], settings = {};
 
   // ---- Talking to the server ----
   class Refused extends Error { constructor(status, code, details) { super(code); Object.assign(this, { status, code, details }); } }
@@ -45,6 +45,9 @@
 
   // ---- Words ----
   const say = (text, bad = false) => { for (const m of [$('message'), $('signin-message')]) { m.textContent = text; m.classList.toggle('bad', bad); } };
+  // The same, beside the free Premium form: it is too far down the page for the line at the top to be seen.
+  const tell = (text, bad = false) => { $('premium-message').textContent = text; $('premium-message').classList.toggle('bad', bad); };
+  const splitSay = (text, bad = false) => { $('split-message').textContent = text; $('split-message').classList.toggle('bad', bad); };
   const why = (e) => ({
     OFFLINE: 'The server could not be reached. Check your connection and try again.',
     ADMIN_ONLY: 'This address cannot open the admin page.',
@@ -58,6 +61,7 @@
     EMAIL_UNAVAILABLE: 'The email could not be sent. Try again in a minute.',
     APP_LINK_MISSING: 'Save the app link first. It is at the bottom of this page.',
     RATE_LIMITED: 'Too many taps in a short time. Wait a minute and try again.',
+    MEMBER_NOT_FOUND: 'No account uses that address. They need to sign in to the app once first, with exactly this address.',
     NOT_FOUND: 'That is no longer there.',
     VALIDATION_FAILED: 'The server did not accept that. Check it and try again.',
   })[e.code] ?? 'That did not work. Try again in a minute.';
@@ -68,16 +72,17 @@
 
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
-    access = null; stored.set(null); people = []; messages = [];
-    $('people').replaceChildren(); $('message-list').replaceChildren(); $('table').replaceChildren();
+    access = null; stored.set(null); people = []; messages = []; gifts = [];
+    for (const id of ['people', 'message-list', 'premium-list', 'premium-known']) $(id).replaceChildren();
+    $('premium-form').reset(); tell(''); splitSay(''); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
     say(text, bad);
   }
-  const busy = async (button, work) => {
+  const busy = async (button, work, answer = say) => {
     if (button.disabled) return;
     button.disabled = true;
-    try { await work(); } catch (e) { if (e.status === 401 && !$('desk').hidden) signedOut('You were signed out. Sign in again.'); else say(e instanceof Refused ? why(e) : why({}), true); } finally { button.disabled = false; }
+    try { await work(); } catch (e) { if (e.status === 401 && !$('desk').hidden) signedOut('You were signed out. Sign in again.'); else answer(e instanceof Refused ? why(e) : why({}), true); } finally { button.disabled = false; }
   };
   $('email-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -111,13 +116,13 @@
 
   // ---- The page ----
   async function open() {
-    const [list, now, traffic, inbox] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages')]);
+    const [list, now, traffic, inbox, premium] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages'), admin('GET', '/premium')]);
     try { localStorage.setItem('soltejo-own-visits', 'off'); } catch { /* storage is blocked */ }
     people = list.items; messages = inbox.items;
     const first = $('desk').hidden;
     $('signin').hidden = true; $('desk').hidden = false;
     say('');
-    showSettings(now); showPeople(); showMessages(); showTraffic(traffic);
+    showSettings(now); showPeople(); showMessages(); showGifts(premium); showTraffic(traffic);
     // The emails about messages link straight to them.
     if (first && location.hash === '#messages') $('messages').scrollIntoView();
   }
@@ -133,12 +138,13 @@
     const none = { pending: 'New requests from the website appear here, and you get an email for each one.', approved: 'People you approve appear here.', declined: 'People you decline appear here. They are not told.' };
     $('people').replaceChildren(...(shown.length ? shown.map(person) : [el('li', { className: 'empty', textContent: none[tab] })]));
   }
-  const button = (label, className, work) => { const b = el('button', { type: 'button', className, textContent: label }); b.addEventListener('click', () => busy(b, () => work(b))); return b; };
-  // Asks once more on the button itself before anything is deleted.
-  const remover = (work) => button('Delete', 'link', async (b) => {
-    if (b.dataset.sure !== 'yes') { b.dataset.sure = 'yes'; b.textContent = 'Delete for good?'; return; }
+  const button = (label, className, work, answer) => { const b = el('button', { type: 'button', className, textContent: label }); b.addEventListener('click', () => busy(b, () => work(b), answer)); return b; };
+  // Asks once more on the button itself before anything is deleted or taken back.
+  const twice = (label, question, className, work, answer) => button(label, className, async (b) => {
+    if (b.dataset.sure !== 'yes') { b.dataset.sure = 'yes'; b.textContent = question; return; }
     await work();
-  });
+  }, answer);
+  const remover = (work) => twice('Delete', 'Delete for good?', 'link', work);
   function person(p) {
     const lines = [el('b', { textContent: p.name }), el('p', { textContent: p.email })];
     const facts = [p.phone === 'iphone' ? 'iPhone, which the app does not run on yet.' : 'Android.'];
@@ -208,6 +214,41 @@
   }
   $('message-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { messageTab = b.dataset.tab; showMessages(); } });
 
+  // ---- Free Premium ----
+  const today = (add = 0) => new Date(Date.now() + 330 * 60000 + add * 86400000).toISOString().slice(0, 10);
+  const lastDay = (iso) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' });
+  function showGifts({ items }) {
+    gifts = items;
+    $('premium-until').min = today(); $('premium-until').max = today(730);
+    if (!$('premium-until').value) $('premium-until').value = today(180);
+    // Suggests the people whose request led to an account. Any other member's address can be typed.
+    $('premium-known').replaceChildren(...people.filter((p) => p.joinedAt).map((p) => el('option', { value: p.email, label: p.name })));
+    $('premium-count').textContent = gifts.length ? `${count(gifts.length, 'person has', 'people have')} free Premium` : 'Nobody has free Premium';
+    $('premium-list').replaceChildren(...gifts.map(gift));
+    $('premium-all').hidden = !gifts.length;
+    $('premium-all').querySelector('button')?.remove();
+    $('premium-all').append(twice('Take back all free Premium', `Take it back from ${count(gifts.length, 'person', 'people')}?`, 'pill dark', async () => {
+      showGifts(await admin('POST', '/premium/remove-all'));
+      tell('Nobody has free Premium any more.');
+    }, tell));
+  }
+  function gift(g) {
+    const who = g.name ?? g.email;
+    const lines = [el('b', { textContent: who }), ...(g.name ? [el('p', { textContent: g.email })] : []), el('p', { className: 'quiet', textContent: `Until ${lastDay(g.until)}.` })];
+    return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' },
+      button('Change last day', 'link', () => { $('premium-email').value = g.email; $('premium-until').value = new Date(Date.parse(g.until) + 330 * 60000).toISOString().slice(0, 10); $('premium-until').focus(); }),
+      twice('Take back', 'Take it back?', 'pill dark', async () => { showGifts(await admin('POST', `/premium/${g.id}/remove`)); tell(`${who} is on the free plan again.`); }, tell)));
+  }
+  $('premium-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(e.submitter ?? e.target.querySelector('button'), async () => {
+      const email = $('premium-email').value.trim(), until = $('premium-until').value;
+      showGifts(await admin('POST', '/premium', { email, until }));
+      $('premium-email').value = '';
+      tell(`${email} has Premium until ${lastDay(until + 'T12:00:00+05:30')}.`);
+    }, tell);
+  });
+
   function showTraffic({ days: byDay, totals, pages, sources, devices }) {
     for (const b of $('ranges').children) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
     $('t-visitors').textContent = number(totals.visitors);
@@ -247,18 +288,42 @@
   function showSettings(now) {
     settings = now;
     $('app-link').value = now.appLink ?? '';
+    $('app-runtime').value = now.appRuntime ?? '';
     for (const r of document.getElementsByName('who')) r.checked = (r.value === 'approved') === now.inviteOnly;
+    for (const r of document.getElementsByName('split')) r.checked = (r.value === 'free') === now.premiumSplit;
+    $('split-yes').hidden = true;
     if (!now.appLink) say('Before you approve anyone, save the app link at the bottom of this page.');
   }
   $('link-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    busy(e.submitter ?? e.target.querySelector('button'), async () => { settings = await admin('PUT', '/settings', { appLink: $('app-link').value.trim() }); $('app-link').value = settings.appLink; say('The app link is saved.'); $('message').scrollIntoView({ block: 'center' }); });
+    busy(e.submitter ?? e.target.querySelector('button'), async () => {
+      const runtime = $('app-runtime').value.trim();
+      showSettings(await admin('PUT', '/settings', { appLink: $('app-link').value.trim(), appRuntime: runtime ? Number(runtime) : null }));
+      say(settings.appRuntime ? `Saved. Members with an app older than runtime ${settings.appRuntime} are asked to download this one.` : 'Saved. Nobody is asked to download it, because the runtime number is empty.');
+      $('message').scrollIntoView({ block: 'center' });
+    });
   });
   $('who').addEventListener('change', async (e) => {
     const inviteOnly = e.target.value === 'approved';
     $('who').disabled = true;
     try { settings = await admin('PUT', '/settings', { inviteOnly }); say(inviteOnly ? 'Only people you approve can create an account now.' : 'Anyone who has the app can create an account now.'); } catch (err) { showSettings(settings); say(why(err), true); } finally { $('who').disabled = false; }
   });
+
+  // Starting the free plan takes features away from everyone without Premium, so it needs a second tap. Going back does not.
+  async function saveSplit(premiumSplit) {
+    $('split').disabled = true;
+    try {
+      showSettings(await admin('PUT', '/settings', { premiumSplit }));
+      splitSay(premiumSplit ? 'The free plan has started. People without Premium have the free features only.' : 'Everyone can use everything again.');
+    } catch (err) { showSettings(settings); splitSay(why(err), true); } finally { $('split').disabled = false; }
+  }
+  $('split').addEventListener('change', (e) => {
+    const start = e.target.value === 'free' && !settings.premiumSplit;
+    $('split-yes').hidden = !start;
+    splitSay(start ? 'Nothing has changed yet.' : '');
+    if (e.target.value === 'all' && settings.premiumSplit) saveSplit(false);
+  });
+  $('split-yes').addEventListener('click', () => saveSplit(true));
 
   // Coming back to the page shows what is new.
   let last = Date.now();

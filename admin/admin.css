@@ -42,6 +42,14 @@ input:focus-visible, summary:focus-visible { outline: 2px solid var(--text); out
 a.pill { display: inline-flex; align-items: center; text-decoration: none; }
 .empty { display: block !important; color: var(--quiet); }
 
+#premium > .quiet { margin-top: 10px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; gap: 0 16px; align-items: end; }
+.fields .pill { min-height: 56px; border-radius: 28px; }
+input[type="date"] { color-scheme: dark; -webkit-appearance: none; appearance: none; }
+#premium h3 { margin-top: 28px; }
+#premium-all { margin-top: 20px; }
+#premium-all .quiet { font-size: 16px; }
+
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; }
 .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 28px 0 44px; }
 .totals dt { color: var(--quiet); font-size: 16px; }
@@ -78,6 +86,8 @@ input[type="radio"] { width: 22px; height: 22px; margin: 0; accent-color: var(--
   .people li { grid-template-columns: minmax(0, 1fr); }
   .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lists { grid-template-columns: minmax(0, 1fr); }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .fields .pill { margin-top: 20px; }
   .row { flex-direction: column; align-items: stretch; }
   .row input { flex: none; }
   .tabs { gap: 0 22px; }

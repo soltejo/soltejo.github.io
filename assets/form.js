@@ -36,7 +36,7 @@
         return;
       }
       say(r.status === 400 ? 'Something is missing or mistyped. Check each field, then send it again.'
-        : r.status === 429 ? 'Too many messages came in just now. Try again in ten minutes.'
+        : r.status === 429 ? 'Too many messages came in today. Try again tomorrow.'
         : 'The server could not save this. Try again in a minute.', true);
     } catch {
       say('This did not reach the server. Check your connection and send it again.', true);
