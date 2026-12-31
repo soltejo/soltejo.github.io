@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soltejo-api.onrender.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/site.css?v=d0168b7f">
-<link rel="stylesheet" href="/admin/admin.css?v=d192fe84">
+<link rel="stylesheet" href="/admin/admin.css?v=e9300b55">
 </head>
 <body>
 <!-- This page holds no data and no addresses. The server decides who may read and change anything. -->
@@ -65,8 +65,15 @@
     </section>
 
     <section aria-labelledby="premium-title" id="premium">
-      <h2 id="premium-title">Free Premium</h2>
-      <p class="quiet">Your own account always has Premium. Everybody else has it only when you add them here. It ends by itself after the last day, or when you take it back.</p>
+      <h2 id="premium-title">Premium</h2>
+      <h3 id="wish-count"></h3>
+      <div class="fields" id="wish-day" hidden>
+        <div><label for="wish-until">Give it until</label><input id="wish-until" type="date"></div>
+      </div>
+      <ul class="people" id="wish-list" aria-labelledby="wish-count"></ul>
+      <p class="message" id="wish-message" role="status"></p>
+      <h3>Give Premium to someone yourself</h3>
+      <p class="quiet">Your own account always has Premium. Everybody else has it when you approve their request or add them here. It ends by itself after the last day, or when you take it back.</p>
       <form id="premium-form">
         <div class="fields">
           <div><label for="premium-email">Email address they use in the app</label><input id="premium-email" type="email" list="premium-known" required maxlength="254" autocomplete="off"></div>
@@ -131,7 +138,7 @@
         <legend>What people without Premium can use</legend>
         <label><input type="radio" name="split" value="all"> Everything (while testing)</label>
         <label><input type="radio" name="split" value="free"> Only the free features</label>
-        <p class="quiet">Choose the second one when people can buy Premium in the app, and not before. Until then they would lose features with no way to get them back. You can switch back at any time.</p>
+        <p class="quiet">With the second one, people without Premium see a “Request this feature” button on every Premium feature, and their requests come to you under Premium on this page. Send the app update with that button first. You can switch back at any time.</p>
         <button class="pill dark" type="button" id="split-yes" hidden>Yes, start the free plan now</button>
         <p class="message" id="split-message" role="status"></p>
       </fieldset>
@@ -139,6 +146,6 @@
   </main>
 </div>
 <noscript><main><p>This page needs JavaScript.</p></main></noscript>
-<script src="/admin/admin.js?v=e22e1ead"></script>
+<script src="/admin/admin.js?v=1ca337cf"></script>
 </body>
 </html>

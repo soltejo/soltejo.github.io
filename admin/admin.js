@@ -47,6 +47,7 @@
   const say = (text, bad = false) => { for (const m of [$('message'), $('signin-message')]) { m.textContent = text; m.classList.toggle('bad', bad); } };
   // The same, beside the free Premium form: it is too far down the page for the line at the top to be seen.
   const tell = (text, bad = false) => { $('premium-message').textContent = text; $('premium-message').classList.toggle('bad', bad); };
+  const wishSay = (text, bad = false) => { $('wish-message').textContent = text; $('wish-message').classList.toggle('bad', bad); };
   const splitSay = (text, bad = false) => { $('split-message').textContent = text; $('split-message').classList.toggle('bad', bad); };
   const why = (e) => ({
     OFFLINE: 'The server could not be reached. Check your connection and try again.',
@@ -73,8 +74,8 @@
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
     access = null; stored.set(null); people = []; messages = []; gifts = [];
-    for (const id of ['people', 'message-list', 'gym-list', 'gyms-sum', 'premium-list', 'premium-known']) $(id).replaceChildren();
-    $('premium-form').reset(); tell(''); splitSay(''); $('table').replaceChildren();
+    for (const id of ['people', 'message-list', 'gym-list', 'gyms-sum', 'wish-count', 'wish-list', 'premium-list', 'premium-known']) $(id).replaceChildren();
+    $('premium-form').reset(); tell(''); wishSay(''); splitSay(''); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
     say(text, bad);
@@ -123,8 +124,8 @@
     $('signin').hidden = true; $('desk').hidden = false;
     say('');
     showSettings(now); showPeople(); showMessages(); showGyms(gyms); showGifts(premium); showTraffic(traffic);
-    // The emails about messages link straight to them.
-    if (first && location.hash === '#messages') $('messages').scrollIntoView();
+    // The emails link straight to messages and to requests for Premium.
+    if (first && ['#messages', '#premium'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   }
 
   function showPeople() {
@@ -238,8 +239,34 @@
   // ---- Free Premium ----
   const today = (add = 0) => new Date(Date.now() + 330 * 60000 + add * 86400000).toISOString().slice(0, 10);
   const lastDay = (iso) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' });
-  function showGifts({ items }) {
+  const wishNames = { adaptivePlan: 'a plan that adapts', insights: 'muscle map and lift trends', mealPhoto: 'meal photos', mealPlans: 'meal plans', coach: 'unlimited questions to Tejo', themes: 'colour themes', gyms: 'more saved gyms', premium: 'all of Premium' };
+  // Members who tapped the request button in the app. A yes opens all of Premium until the day above the list.
+  function showWishes(waiting) {
+    $('wish-count').textContent = waiting.length ? `${count(waiting.length, 'person asks', 'people ask')} for Premium` : 'Nobody is asking for Premium';
+    $('wish-day').hidden = !waiting.length;
+    $('wish-until').min = today(); $('wish-until').max = today(730);
+    if (!$('wish-until').value) $('wish-until').value = today(180);
+    $('wish-list').replaceChildren(...(waiting.length ? waiting.map(wish) : [el('li', { className: 'empty', textContent: 'When a member requests a Premium feature in the app, they appear here, and you get an email.' })]));
+  }
+  function wish(w) {
+    const who = w.name ?? w.email ?? 'A member';
+    const lines = [el('b', { textContent: who }), ...(w.name && w.email ? [el('p', { textContent: w.email })] : []),
+      el('p', { textContent: `Wants: ${w.wishes.map((x) => wishNames[x] ?? x).join(', ')}.` }), el('p', { className: 'quiet', textContent: `Asked ${at(w.askedAt)}.` })];
+    return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' },
+      button('Approve', 'pill', async () => {
+        const until = $('wish-until').value;
+        if (!until) { $('wish-until').focus(); wishSay('Choose the last day first.', true); return; }
+        showGifts(await admin('POST', `/premium/requests/${w.id}/approve`, { until }));
+        wishSay(`${who} has Premium until ${lastDay(until + 'T12:00:00+05:30')}, and is told in the app.`);
+      }, wishSay),
+      button('Decline', 'pill dark', async () => {
+        showGifts(await admin('POST', `/premium/requests/${w.id}/decline`));
+        wishSay(`${who} is declined. They are not told, and can ask again.`);
+      }, wishSay)));
+  }
+  function showGifts({ items, requests = [] }) {
     gifts = items;
+    showWishes(requests);
     $('premium-until').min = today(); $('premium-until').max = today(730);
     if (!$('premium-until').value) $('premium-until').value = today(180);
     // Suggests the people whose request led to an account. Any other member's address can be typed.
