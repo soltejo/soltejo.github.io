@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soltejo-api.onrender.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/site.css?v=d0168b7f">
-<link rel="stylesheet" href="/admin/admin.css?v=d130d5b8">
+<link rel="stylesheet" href="/admin/admin.css?v=d192fe84">
 </head>
 <body>
 <!-- This page holds no data and no addresses. The server decides who may read and change anything. -->
@@ -55,6 +55,13 @@
         <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
       </div>
       <ul class="people" id="message-list"></ul>
+    </section>
+
+    <section aria-labelledby="gyms-title" id="gyms">
+      <h2 id="gyms-title">Registered gyms</h2>
+      <p class="quiet" id="gyms-sum"></p>
+      <ul class="people" id="gym-list"></ul>
+      <p class="quiet" id="gyms-help">“Members on Soltejo” are people who joined the gym in the app with their own account. Someone who joined two gyms counts at both. Each owner sees the same people in their app, plus those they added by hand.</p>
     </section>
 
     <section aria-labelledby="premium-title" id="premium">
@@ -132,6 +139,6 @@
   </main>
 </div>
 <noscript><main><p>This page needs JavaScript.</p></main></noscript>
-<script src="/admin/admin.js?v=75bd85c1"></script>
+<script src="/admin/admin.js?v=e22e1ead"></script>
 </body>
 </html>

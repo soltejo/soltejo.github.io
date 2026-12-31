@@ -42,13 +42,16 @@ input:focus-visible, summary:focus-visible { outline: 2px solid var(--text); out
 a.pill { display: inline-flex; align-items: center; text-decoration: none; }
 .empty { display: block !important; color: var(--quiet); }
 
-#premium > .quiet { margin-top: 10px; }
+#premium > .quiet, #gyms > .quiet { margin-top: 10px; }
 .fields { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; gap: 0 16px; align-items: end; }
 .fields .pill { min-height: 56px; border-radius: 28px; }
 input[type="date"] { color-scheme: dark; -webkit-appearance: none; appearance: none; }
 #premium h3 { margin-top: 28px; }
 #premium-all { margin-top: 20px; }
 #premium-all .quiet { font-size: 16px; }
+
+.tally { color: var(--quiet); font-size: 16px; text-align: right; }
+.tally strong { display: block; color: var(--text); font-weight: 300; font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; }
 
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; }
 .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 28px 0 44px; }
@@ -84,6 +87,7 @@ fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px
 input[type="radio"] { width: 22px; height: 22px; margin: 0; accent-color: var(--text); }
 @media (max-width: 720px) {
   .people li { grid-template-columns: minmax(0, 1fr); }
+  .tally { display: flex; align-items: baseline; gap: 10px; text-align: left; }
   .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lists { grid-template-columns: minmax(0, 1fr); }
   .fields { grid-template-columns: minmax(0, 1fr); }

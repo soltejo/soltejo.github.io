@@ -73,7 +73,7 @@
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
     access = null; stored.set(null); people = []; messages = []; gifts = [];
-    for (const id of ['people', 'message-list', 'premium-list', 'premium-known']) $(id).replaceChildren();
+    for (const id of ['people', 'message-list', 'gym-list', 'gyms-sum', 'premium-list', 'premium-known']) $(id).replaceChildren();
     $('premium-form').reset(); tell(''); splitSay(''); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
@@ -116,13 +116,13 @@
 
   // ---- The page ----
   async function open() {
-    const [list, now, traffic, inbox, premium] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages'), admin('GET', '/premium')]);
+    const [list, now, traffic, inbox, premium, gyms] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages'), admin('GET', '/premium'), admin('GET', '/gyms')]);
     try { localStorage.setItem('soltejo-own-visits', 'off'); } catch { /* storage is blocked */ }
     people = list.items; messages = inbox.items;
     const first = $('desk').hidden;
     $('signin').hidden = true; $('desk').hidden = false;
     say('');
-    showSettings(now); showPeople(); showMessages(); showGifts(premium); showTraffic(traffic);
+    showSettings(now); showPeople(); showMessages(); showGyms(gyms); showGifts(premium); showTraffic(traffic);
     // The emails about messages link straight to them.
     if (first && location.hash === '#messages') $('messages').scrollIntoView();
   }
@@ -213,6 +213,27 @@
     return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' }, ...actions));
   }
   $('message-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { messageTab = b.dataset.tab; showMessages(); } });
+
+  // ---- Registered gyms ----
+  function showGyms({ items, waiting, activeDays }) {
+    const joined = items.reduce((n, g) => n + g.joined, 0);
+    const facts = [items.length ? `${count(items.length, 'gym')} with ${count(joined, 'member')} on Soltejo.` : 'No gym is registered yet. A gym appears here once you approve its owner in the app, under Profile, Gym owners.'];
+    if (waiting) facts.push(`${count(waiting, 'owner is', 'owners are')} waiting for your answer in the app, under Profile, Gym owners.`);
+    $('gyms-sum').textContent = facts.join(' ');
+    $('gyms-help').hidden = !items.length;
+    $('gym-list').replaceChildren(...items.map((g) => gymRow(g, activeDays)));
+  }
+  function gymRow(g, activeDays) {
+    const more = [];
+    if (g.joined) more.push(`${number(g.active)} of ${number(g.joined)} opened the app in the last ${activeDays} days.`);
+    if (g.savedOnly) more.push(`${count(g.savedOnly, 'other person', 'other people')} saved this gym in the app but did not join it.`);
+    if (g.byHand) more.push(`${count(g.byHand, 'person was', 'people were')} added by the owner without a Soltejo account.`);
+    return el('li', {},
+      el('div', {}, el('b', { textContent: g.name }), el('p', { textContent: `${g.area}. Registered ${lastDay(g.registeredAt)}.` }),
+        el('p', {}, `Owner: ${g.owner.name}, `, el('a', { href: `tel:+91${g.owner.phone}`, textContent: g.owner.phone })),
+        ...more.map((textContent) => el('p', { className: 'quiet', textContent }))),
+      el('p', { className: 'tally' }, el('strong', { textContent: number(g.joined) }), g.joined === 1 ? 'member on Soltejo' : 'members on Soltejo'));
+  }
 
   // ---- Free Premium ----
   const today = (add = 0) => new Date(Date.now() + 330 * 60000 + add * 86400000).toISOString().slice(0, 10);
