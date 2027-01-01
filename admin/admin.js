@@ -3,9 +3,9 @@
   const API = 'https://soltejo-api.onrender.com/v1';
   const KEEP = 'soltejo-admin';
   const $ = (id) => document.getElementById(id);
-  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const { el, number, count, at } = show;
   const stored = { get: () => { try { return localStorage.getItem(KEEP); } catch { return memory; } }, set: (v) => { memory = v; try { if (v) localStorage.setItem(KEEP, v); else localStorage.removeItem(KEEP); } catch { /* storage is blocked: signed in until the page closes */ } } };
-  let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', days = 30, people = [], messages = [], gifts = [], settings = {};
+  let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', feedbackTab = 'open', days = 30, people = [], messages = [], feedback = [], gifts = [], wishes = [], gyms = { items: [], leads: [], waiting: 0 }, numbers = null, settings = {}, drafts = {};
 
   // ---- Talking to the server ----
   class Refused extends Error { constructor(status, code, details) { super(code); Object.assign(this, { status, code, details }); } }
@@ -44,7 +44,13 @@
   }
 
   // ---- Words ----
-  const say = (text, bad = false) => { for (const m of [$('message'), $('signin-message')]) { m.textContent = text; m.classList.toggle('bad', bad); } };
+  let fade = 0;
+  const say = (text, bad = false) => {
+    for (const m of [$('message'), $('signin-message')]) { m.textContent = text; m.classList.toggle('bad', bad); }
+    // On the page itself the line lies over the bottom edge, so a good answer goes away by itself.
+    clearTimeout(fade);
+    if (text && !bad) fade = setTimeout(() => { $('message').textContent = ''; }, 10000);
+  };
   // The same, beside the free Premium form: it is too far down the page for the line at the top to be seen.
   const tell = (text, bad = false) => { $('premium-message').textContent = text; $('premium-message').classList.toggle('bad', bad); };
   const wishSay = (text, bad = false) => { $('wish-message').textContent = text; $('wish-message').classList.toggle('bad', bad); };
@@ -60,21 +66,17 @@
     OTP_RESEND_TOO_SOON: `Wait ${e.details?.retryAfterS ?? 30} seconds before asking for another code.`,
     OTP_DAILY_LIMIT: 'All login emails for today are used up. Try again tomorrow.',
     EMAIL_UNAVAILABLE: 'The email could not be sent. Try again in a minute.',
-    APP_LINK_MISSING: 'Save the app link first. It is at the bottom of this page.',
+    APP_LINK_MISSING: 'Save the app link first, under Settings.',
     RATE_LIMITED: 'Too many taps in a short time. Wait a minute and try again.',
     MEMBER_NOT_FOUND: 'No account uses that address. They need to sign in to the app once first, with exactly this address.',
     NOT_FOUND: 'That is no longer there.',
     VALIDATION_FAILED: 'The server did not accept that. Check it and try again.',
   })[e.code] ?? 'That did not work. Try again in a minute.';
-  const number = (n) => n.toLocaleString('en-IN');
-  const count = (n, one, many = one + 's') => `${number(n)} ${n === 1 ? one : many}`;
-  const at = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const dayName = (day, opt = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(day + 'T00:00:00Z').toLocaleDateString('en-IN', { timeZone: 'UTC', ...opt });
 
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
-    access = null; stored.set(null); people = []; messages = []; gifts = [];
-    for (const id of ['people', 'message-list', 'gym-list', 'gyms-sum', 'wish-count', 'wish-list', 'premium-list', 'premium-known']) $(id).replaceChildren();
+    access = null; stored.set(null); people = []; messages = []; feedback = []; gifts = []; wishes = []; numbers = null; drafts = {}; gyms = { items: [], leads: [], waiting: 0 };
+    for (const id of ['people', 'message-list', 'feedback-list', 'gym-list', 'lead-list', 'gyms-sum', 'wish-count', 'wish-list', 'premium-list', 'premium-known', 'todo', 'notes', 'figures', 'use-table']) $(id).replaceChildren();
     $('premium-form').reset(); tell(''); wishSay(''); splitSay(''); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
@@ -116,21 +118,67 @@
   });
 
   // ---- The page ----
+  /** A part that an older server does not have yet: the rest of the page still opens. */
+  const maybe = (work) => work.catch((e) => { if (e.status === 404) return null; throw e; });
   async function open() {
-    const [list, now, traffic, inbox, premium, gyms] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages'), admin('GET', '/premium'), admin('GET', '/gyms')]);
+    const [list, now, traffic, inbox, premium, places, written, overview] = await Promise.all([admin('GET', '/requests'), admin('GET', '/settings'), admin('GET', '/traffic?days=' + days), admin('GET', '/messages'), admin('GET', '/premium'), admin('GET', '/gyms'), maybe(admin('GET', '/feedback')), maybe(admin('GET', '/overview?days=' + days))]);
     try { localStorage.setItem('soltejo-own-visits', 'off'); } catch { /* storage is blocked */ }
-    people = list.items; messages = inbox.items;
+    people = list.items; messages = inbox.items; feedback = written?.items ?? []; gyms = { leads: [], ...places };
+    $('feedback').hidden = !written;
     const first = $('desk').hidden;
     $('signin').hidden = true; $('desk').hidden = false;
     say('');
-    showSettings(now); showPeople(); showMessages(); showGyms(gyms); showGifts(premium); showTraffic(traffic);
-    // The emails link straight to messages and to requests for Premium.
-    if (first && ['#messages', '#premium'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+    showSettings(now); showPeople(); showMessages(); showFeedback(); showGyms(); showGifts(premium); showPeriod(traffic, overview);
+    if (first) go(location.hash.slice(1));
   }
 
+  // ---- The parts of the page ----
+  const VIEWS = ['overview', 'members', 'inbox', 'gyms', 'premium', 'website', 'settings'];
+  // The emails link straight to messages and to requests for Premium.
+  const INSIDE = { messages: 'inbox', feedback: 'inbox' };
+  function go(name) {
+    const view = INSIDE[name] ?? (VIEWS.includes(name) ? name : 'overview');
+    for (const v of VIEWS) $(v).hidden = v !== view;
+    for (const a of $('views').children) { if (a.hash === '#' + view) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } else a.removeAttribute('aria-current'); }
+    $('period').hidden = !['overview', 'members', 'website'].includes(view);
+    if (INSIDE[name]) $(name).scrollIntoView(); else window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', () => {
+    if ($('desk').hidden) return;
+    say('');
+    go(location.hash.slice(1));
+    // The keyboard and a screen reader go on from the title of the new part.
+    document.querySelector('.view:not([hidden]) h1').focus({ preventScroll: true });
+  });
+  /** What waits for an answer: beside the names of the parts, and as a list on the first one. */
+  function showWaiting() {
+    const open = feedback.filter((f) => f.status !== 'resolved');
+    const here = { requests: people.filter((p) => p.status === 'pending').length, messages: messages.filter((m) => m.status === 'new').length, premium: wishes.length, owners: gyms.waiting, feedback: open.filter((f) => f.kind === 'feedback').length, complaints: open.filter((f) => f.kind === 'grievance').length };
+    const badge = (id, n) => { $(id).textContent = n ? number(n) : ''; $(id).setAttribute('aria-label', n ? `${number(n)} waiting` : ''); };
+    badge('badge-inbox', here.requests + here.messages + here.feedback + here.complaints); badge('badge-premium', here.premium); badge('badge-gyms', here.owners);
+    show.waiting({ ...here, noLink: settings.appLink ? 0 : 1 }, numbers?.waiting);
+  }
+  function showPeriod(traffic, overview) {
+    for (const b of $('ranges').children) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
+    $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.`;
+    numbers = overview;
+    for (const id of ['use', 'members-body', 'asked', 'health']) $(id).hidden = !overview;
+    show.traffic(traffic);
+    if (overview) { show.overview(overview, gyms.leads); show.members(overview); show.asked(overview.asked, days); show.healthList(overview.system); }
+    else { $('headline').textContent = 'Overview'; $('lead').textContent = $('members-lead').textContent = 'The numbers about members appear here once the new server version is live.'; }
+    showWaiting();
+  }
+  async function choose(next) {
+    const [traffic, overview] = await Promise.all([admin('GET', '/traffic?days=' + next), maybe(admin('GET', '/overview?days=' + next))]);
+    days = next;
+    showPeriod(traffic, overview);
+    say('');
+  }
+  $('ranges').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) busy(b, () => choose(Number(b.dataset.days))); });
+  $('refresh').addEventListener('click', (e) => busy(e.currentTarget, open));
+
   function showPeople() {
-    const waiting = people.filter((p) => p.status === 'pending').length;
-    $('headline').textContent = waiting ? `${count(waiting, 'person', 'people')} waiting` : 'Nobody is waiting';
+    showWaiting();
     for (const b of $('tabs').children) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
       b.lastElementChild.textContent = number(people.filter((p) => p.status === b.dataset.tab).length);
@@ -162,7 +210,7 @@
       say(words(now));
     };
     const approve = button('Approve', 'pill', async (b) => {
-      if (!settings.appLink) { $('app-link').focus(); throw new Refused(409, 'APP_LINK_MISSING'); }
+      if (!settings.appLink) { throw new Refused(409, 'APP_LINK_MISSING'); }
       b.textContent = 'Approving…';
       try { await change('approve', (n) => n.invitedAt ? `${p.name} is approved, and the app link is on its way to ${p.email}.` : `${p.name} is approved, but the email was not sent. Open Approved and send it again.`)(); } finally { b.textContent = 'Approve'; }
     });
@@ -182,6 +230,7 @@
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; showPeople(); } });
 
   function showMessages() {
+    showWaiting();
     for (const b of $('message-tabs').children) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === messageTab));
       b.lastElementChild.textContent = number(messages.filter((m) => m.status === b.dataset.tab).length);
@@ -189,6 +238,11 @@
     const shown = messages.filter((m) => m.status === messageTab);
     const none = { new: 'Questions and feedback from the support page appear here, and you get an email for each one.', done: 'Messages you mark as done appear here.' };
     $('message-list').replaceChildren(...(shown.length ? shown.map(message) : [el('li', { className: 'empty', textContent: none[messageTab] })]));
+  }
+  function reply(name, email, text) {
+    const quote = text.length > 600 ? text.slice(0, 600) + '…' : text;
+    const body = `Hi ${name},\n\n\n\nYou wrote:\n${quote}`;
+    return el('a', { className: 'pill', textContent: 'Reply by email', href: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Your message to Soltejo')}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}` });
   }
   function message(m) {
     const lines = [
@@ -199,9 +253,7 @@
     ];
     const actions = [];
     if (m.email) {
-      const quote = m.message.length > 600 ? m.message.slice(0, 600) + '…' : m.message;
-      const body = `Hi ${m.name},\n\n\n\nYou wrote:\n${quote}`;
-      actions.push(el('a', { className: 'pill', textContent: 'Reply by email', href: `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Your message to Soltejo')}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}` }));
+      actions.push(reply(m.name, m.email, m.message));
     }
     const move = (path, words) => async () => { Object.assign(m, await admin('POST', `/messages/${m.id}/${path}`)); showMessages(); say(words); };
     actions.push(m.status === 'new' ? button('Mark as done', 'pill dark', move('done', `The message from ${m.name} is done.`)) : button('Mark as new', 'pill dark', move('reopen', `The message from ${m.name} is new again.`)));
@@ -215,23 +267,65 @@
   }
   $('message-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { messageTab = b.dataset.tab; showMessages(); } });
 
+  // ---- What members write inside the app ----
+  const TOPICS = { bug: 'Something is broken', idea: 'Idea', confusing: 'Confusing', account: 'Account or login', privacy: 'Privacy', gym: 'Gym or check-in', workout: 'Workouts or plans', expert: 'An expert', payment: 'Charges or credits', other: 'Something else' };
+  function showFeedback() {
+    showWaiting();
+    const part = (f) => (f.status === 'resolved' ? 'done' : 'open');
+    for (const b of $('feedback-tabs').children) {
+      b.setAttribute('aria-pressed', String(b.dataset.tab === feedbackTab));
+      b.lastElementChild.textContent = number(feedback.filter((f) => part(f) === b.dataset.tab).length);
+    }
+    const shown = feedback.filter((f) => part(f) === feedbackTab);
+    // Complaints first: they have a date to keep.
+    shown.sort((a, b) => Number(b.kind === 'grievance') - Number(a.kind === 'grievance'));
+    $('feedback-list').replaceChildren(...(shown.length ? shown.map(written) : [el('li', { className: 'empty', textContent: feedbackTab === 'open' ? 'Nothing is open. Members write to you in the app under Profile, Send feedback, and Profile, Complaints.' : 'What you answered or marked as done appears here.' })]));
+  }
+  function written(f) {
+    const complaint = f.kind === 'grievance', who = f.name ?? f.email ?? 'A former member';
+    const move = (body, words) => async () => { Object.assign(f, await admin('PUT', `/feedback/${f.id}`, body())); showFeedback(); say(words); };
+    const lines = [el('b', { textContent: who }), el('p', { className: 'quiet', textContent: `${complaint ? `Complaint ${f.reference}` : 'Feedback'}${f.topic ? `, ${(TOPICS[f.topic] ?? f.topic).toLowerCase()}` : ''}. Sent ${at(f.createdAt)}.` }), el('p', { className: 'said', textContent: f.message })];
+    if (f.email && f.name) lines.push(el('p', { textContent: f.email }));
+    if (f.response) lines.push(el('p', { className: 'quiet', textContent: 'Your answer:' }), el('p', { className: 'said', textContent: f.response }));
+    if (!complaint) return el('li', {}, el('div', {}, ...lines), el('div', { className: 'actions' }, ...(f.email ? [reply(who, f.email, f.message)] : []), f.status === 'resolved' ? button('Open again', 'pill dark', move(() => ({ status: 'open' }), `The feedback from ${who} is open again.`)) : button('Mark as done', 'pill dark', move(() => ({ status: 'resolved' }), `The feedback from ${who} is done.`))));
+    if (f.status === 'resolved') return el('li', {}, el('div', {}, ...lines));
+    const due = f.status === 'open' ? f.seenBy : f.answerBy, late = Date.parse(due) < Date.now();
+    lines.push(el('p', { className: late ? 'bad' : '', textContent: `${f.status === 'open' ? 'Mark as seen' : 'Answer'} by ${at(due)}${late ? '. This date has passed' : ''}.` }));
+    const box = el('textarea', { rows: 3, maxLength: 1000, id: `answer-${f.id}`, value: drafts[f.id] ?? '' });
+    box.addEventListener('input', () => { drafts[f.id] = box.value; });
+    const answer = el('div', { className: 'answer' }, el('label', { htmlFor: box.id, textContent: 'Your answer, which the member reads in the app' }), box,
+      el('div', { className: 'actions' }, button('Send answer and close', 'pill', async () => {
+        if (box.value.trim().length < 5) { box.focus(); say('Write an answer first.', true); return; }
+        await move(() => ({ status: 'resolved', response: box.value }), `Your answer to ${who} is sent, and the complaint is closed.`)();
+      }), ...(f.status === 'open' ? [button('Mark as seen', 'pill dark', move(() => ({ status: 'acknowledged' }), `${who} can see that you have read the complaint.`))] : [])));
+    return el('li', { className: 'whole' }, el('div', {}, ...lines), answer);
+  }
+  $('feedback-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { feedbackTab = b.dataset.tab; showFeedback(); } });
+
   // ---- Registered gyms ----
-  function showGyms({ items, waiting, activeDays }) {
+  function showGyms() {
+    const { items, waiting, activeDays, leads } = gyms;
     const joined = items.reduce((n, g) => n + g.joined, 0);
-    const facts = [items.length ? `${count(items.length, 'gym')} with ${count(joined, 'member')} on Soltejo.` : 'No gym is registered yet. A gym appears here once you approve its owner in the app, under Profile, Gym owners.'];
+    const facts = [items.length ? `${count(items.length, 'gym is', 'gyms are')} registered, with ${count(joined, 'member')} on Soltejo.` : 'No gym is registered yet.'];
     if (waiting) facts.push(`${count(waiting, 'owner is', 'owners are')} waiting for your answer in the app, under Profile, Gym owners.`);
     $('gyms-sum').textContent = facts.join(' ');
     $('gyms-help').hidden = !items.length;
-    $('gym-list').replaceChildren(...items.map((g) => gymRow(g, activeDays)));
+    $('gym-list').replaceChildren(...(items.length ? items.map((g) => gymRow(g, activeDays)) : [el('li', { className: 'empty', textContent: 'A gym appears here once you approve its owner in the app, under Profile, Gym owners.' })]));
+    $('leads').hidden = !leads.length;
+    $('lead-list').replaceChildren(...leads.map((g) => el('li', {},
+      el('div', {}, el('b', { textContent: g.name }), el('p', { textContent: `${g.area}.` }), el('p', { className: 'quiet', textContent: `${count(g.visits, 'gym visit')} in the last ${activeDays} days.` })),
+      el('p', { className: 'tally' }, el('strong', { textContent: number(g.savedBy) }), g.savedBy === 1 ? 'member saved it' : 'members saved it'))));
   }
   function gymRow(g, activeDays) {
     const more = [];
     if (g.joined) more.push(`${number(g.active)} of ${number(g.joined)} opened the app in the last ${activeDays} days.`);
     if (g.savedOnly) more.push(`${count(g.savedOnly, 'other person', 'other people')} saved this gym in the app but did not join it.`);
+    if (g.visits !== undefined) more.push(`${count(g.visits, 'gym visit')} in the last ${activeDays} days.`);
+    if (g.paid || g.ended) more.push(`${count(g.paid, 'membership runs', 'memberships run')} now${g.ended ? `, ${number(g.ended)} ended and not renewed` : ''}.`);
     if (g.byHand) more.push(`${count(g.byHand, 'person was', 'people were')} added by the owner without a Soltejo account.`);
     return el('li', {},
       el('div', {}, el('b', { textContent: g.name }), el('p', { textContent: `${g.area}. Registered ${lastDay(g.registeredAt)}.` }),
-        el('p', {}, `Owner: ${g.owner.name}, `, el('a', { href: `tel:+91${g.owner.phone}`, textContent: g.owner.phone })),
+        el('p', {}, `Owner: ${g.owner.name}, `, el('a', { href: `tel:+91${g.owner.phone}`, textContent: g.owner.phone }), ...(g.ownerSeenAt ? [`. Last used the app ${at(g.ownerSeenAt)}.`] : [])),
         ...more.map((textContent) => el('p', { className: 'quiet', textContent }))),
       el('p', { className: 'tally' }, el('strong', { textContent: number(g.joined) }), g.joined === 1 ? 'member on Soltejo' : 'members on Soltejo'));
   }
@@ -265,8 +359,9 @@
       }, wishSay)));
   }
   function showGifts({ items, requests = [] }) {
-    gifts = items;
+    gifts = items; wishes = requests;
     showWishes(requests);
+    showWaiting();
     $('premium-until').min = today(); $('premium-until').max = today(730);
     if (!$('premium-until').value) $('premium-until').value = today(180);
     // Suggests the people whose request led to an account. Any other member's address can be typed.
@@ -297,42 +392,6 @@
     }, tell);
   });
 
-  function showTraffic({ days: byDay, totals, pages, sources, devices }) {
-    for (const b of $('ranges').children) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
-    $('t-visitors').textContent = number(totals.visitors);
-    $('t-today').textContent = number(byDay.at(-1).visitors);
-    $('t-views').textContent = number(totals.views);
-    $('t-requests').textContent = number(totals.requests);
-    const most = Math.max(...byDay.map((d) => d.visitors));
-    const line = (d) => `${dayName(d.day)}: ${count(d.visitors, 'visitor')}, ${count(d.views, 'page')} opened, ${count(d.requests, 'request')}.`;
-    const rest = most ? `Busiest day: ${line(byDay.find((d) => d.visitors === most))}` : 'No visits in this period yet.';
-    $('readout').textContent = rest;
-    const columns = byDay.map((d) => {
-      const i = el('i'), b = el('button', { type: 'button' }, i);
-      i.style.height = most ? `${(d.visitors / most) * 100}%` : '0';
-      if (d.visitors) i.style.minHeight = '3px';
-      b.setAttribute('aria-label', line(d));
-      for (const on of ['mouseenter', 'focus']) b.addEventListener(on, () => { $('readout').textContent = line(d); });
-      return b;
-    });
-    $('chart').replaceChildren(...(most ? [el('div', { className: 'top' }, el('span', { textContent: number(most) }))] : []), ...columns);
-    $('first-day').textContent = dayName(byDay[0].day, { day: 'numeric', month: 'short' });
-    $('chart').onmouseleave = () => { $('readout').textContent = rest; };
-    const bars = (id, rows, none) => {
-      const top = Math.max(1, ...rows.map((r) => r[1]));
-      $(id).replaceChildren(...(rows.length ? rows.map(([name, n]) => { const i = el('i'); i.style.width = `${(n / top) * 100}%`; return el('li', {}, el('span', { textContent: name }), el('span', { textContent: number(n) }), i); }) : [el('li', { className: 'empty', textContent: none })]));
-    };
-    const known = { home: 'Home', 'check-in': 'Check-in', lifts: 'Lifts', app: 'The app', beta: 'Request beta access', support: 'Support', download: 'Download', privacy: 'Privacy', 'delete-account': 'Delete your account', phone: 'Phone', computer: 'Computer' };
-    bars('sources', sources.map((s) => [s.source, s.visitors]), 'Nobody came from another website yet. Links opened from WhatsApp and typed addresses cannot be told apart.');
-    bars('pages', pages.map((p) => [known[p.page], p.views]), 'No pages opened yet.');
-    bars('devices', devices.map((d) => [known[d.device], d.visitors]), 'No visitors yet.');
-    $('table').replaceChildren(...[...byDay].reverse().map((d) => el('tr', {}, el('th', { scope: 'row', textContent: dayName(d.day) }), ...[d.visitors, d.views, d.requests].map((n) => el('td', { textContent: number(n) })))));
-  }
-  $('ranges').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) busy(b, async () => { const next = Number(b.dataset.days), t = await admin('GET', '/traffic?days=' + next); days = next; showTraffic(t); say(''); });
-  });
-
   function showSettings(now) {
     settings = now;
     $('app-link').value = now.appLink ?? '';
@@ -340,7 +399,7 @@
     for (const r of document.getElementsByName('who')) r.checked = (r.value === 'approved') === now.inviteOnly;
     for (const r of document.getElementsByName('split')) r.checked = (r.value === 'free') === now.premiumSplit;
     $('split-yes').hidden = true;
-    if (!now.appLink) say('Before you approve anyone, save the app link at the bottom of this page.');
+    showWaiting();
   }
   $('link-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -348,7 +407,6 @@
       const runtime = $('app-runtime').value.trim();
       showSettings(await admin('PUT', '/settings', { appLink: $('app-link').value.trim(), appRuntime: runtime ? Number(runtime) : null }));
       say(settings.appRuntime ? `Saved. Members with an app older than runtime ${settings.appRuntime} are asked to download this one.` : 'Saved. Nobody is asked to download it, because the runtime number is empty.');
-      $('message').scrollIntoView({ block: 'center' });
     });
   });
   $('who').addEventListener('change', async (e) => {
