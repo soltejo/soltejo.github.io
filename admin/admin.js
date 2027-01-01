@@ -10,10 +10,10 @@
   // ---- Talking to the server ----
   class Refused extends Error { constructor(status, code, details) { super(code); Object.assign(this, { status, code, details }); } }
   async function call(method, path, body, headers = {}) {
-    const slow = setTimeout(() => say('The server is waking up. This can take up to a minute.'), 4000);
+    const slow = setTimeout(() => say('Still waiting for the server. Your connection may be slow.'), 6000);
     let r;
     try {
-      r = await fetch(API + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90000) });
+      r = await fetch(API + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
     } catch { throw new Refused(0, 'OFFLINE'); } finally { clearTimeout(slow); }
     const data = r.status === 204 ? null : await r.json().catch(() => null);
     if (!r.ok) throw new Refused(r.status, data?.error?.code ?? 'INTERNAL', data?.error?.details);

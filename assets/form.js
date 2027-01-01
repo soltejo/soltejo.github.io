@@ -20,11 +20,10 @@
     button.disabled = true;
     button.textContent = 'Sending…';
     say(usual);
-    // The free server sleeps when nobody uses it, and the first message wakes it.
-    const slow = setTimeout(() => say('The server is waking up. This can take up to a minute.'), 4000);
+    const slow = setTimeout(() => say('Still sending. Your connection may be slow.'), 6000);
     try {
       const r = await fetch(SOLTEJO_API + form.dataset.send, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(90000), body: JSON.stringify(body),
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify(body),
       });
       if (r.ok) {
         done.querySelector('[data-email]').textContent = email;
