@@ -3,7 +3,7 @@
   const API = 'https://soltejo-api.onrender.com/v1';
   const KEEP = 'soltejo-admin';
   const $ = (id) => document.getElementById(id);
-  const { el, number, count, at } = show;
+  const { el, number, count, at, bars, figures } = show;
   const stored = { get: () => { try { return localStorage.getItem(KEEP); } catch { return memory; } }, set: (v) => { memory = v; try { if (v) localStorage.setItem(KEEP, v); else localStorage.removeItem(KEEP); } catch { /* storage is blocked: signed in until the page closes */ } } };
   let memory = null, access = null, requestId = null, tab = 'pending', messageTab = 'new', feedbackTab = 'open', days = 30, people = [], messages = [], feedback = [], gifts = [], wishes = [], gyms = { items: [], leads: [], waiting: 0 }, numbers = null, settings = {}, drafts = {};
 
@@ -76,7 +76,7 @@
   // ---- Signing in ----
   function signedOut(text = '', bad = false) {
     access = null; stored.set(null); people = []; messages = []; feedback = []; gifts = []; wishes = []; numbers = null; drafts = {}; gyms = { items: [], leads: [], waiting: 0 };
-    for (const id of ['people', 'message-list', 'feedback-list', 'gym-list', 'lead-list', 'gyms-sum', 'wish-count', 'wish-list', 'premium-list', 'premium-known', 'todo', 'notes', 'figures', 'use-table']) $(id).replaceChildren();
+    for (const id of ['people', 'message-list', 'feedback-list', 'gym-list', 'lead-list', 'gyms-sum', 'wish-count', 'wish-list', 'premium-list', 'premium-known', 'todo', 'notes', 'figures', 'gym-figures', 'site-figures', 'use-table', 'use-chart', 'chart', 'plate', 'heat', 'steps', 'weeks', 'last-used', 'devices']) $(id).replaceChildren();
     $('premium-form').reset(); tell(''); wishSay(''); splitSay(''); $('table').replaceChildren();
     $('desk').hidden = true; $('signin').hidden = false; $('code-form').hidden = true; $('email-form').hidden = false;
     $('code').value = '';
@@ -162,7 +162,8 @@
     for (const b of $('ranges').children) b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
     $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.`;
     numbers = overview;
-    for (const id of ['use', 'members-body', 'asked', 'health']) $(id).hidden = !overview;
+    for (const part of document.querySelectorAll('.numbers')) part.hidden = !overview;
+    if (!overview) $('live').hidden = true;
     show.traffic(traffic);
     if (overview) { show.overview(overview, gyms.leads); show.members(overview); show.asked(overview.asked, days); show.healthList(overview.system); }
     else { $('headline').textContent = 'Overview'; $('lead').textContent = $('members-lead').textContent = 'The numbers about members appear here once the new server version is live.'; }
@@ -312,9 +313,10 @@
     $('gyms-help').hidden = !items.length;
     $('gym-list').replaceChildren(...(items.length ? items.map((g) => gymRow(g, activeDays)) : [el('li', { className: 'empty', textContent: 'A gym appears here once you approve its owner in the app, under Profile, Gym owners.' })]));
     $('leads').hidden = !leads.length;
-    $('lead-list').replaceChildren(...leads.map((g) => el('li', {},
-      el('div', {}, el('b', { textContent: g.name }), el('p', { textContent: `${g.area}.` }), el('p', { className: 'quiet', textContent: `${count(g.visits, 'gym visit')} in the last ${activeDays} days.` })),
-      el('p', { className: 'tally' }, el('strong', { textContent: number(g.savedBy) }), g.savedBy === 1 ? 'member saved it' : 'members saved it'))));
+    bars('lead-list', leads.map((g) => ({ name: `${g.name}, ${g.area}`, n: g.savedBy, note: `${g.savedBy === 1 ? 'member saved it' : 'members saved it'}, ${count(g.visits, 'gym visit')} in the last ${activeDays} days.` })), '');
+    const sum = (key) => items.reduce((n, g) => n + (g[key] ?? 0), 0);
+    figures('gym-figures', [{ name: 'Registered gyms', n: items.length, say: waiting ? `${count(waiting, 'owner waits', 'owners wait')} for your answer.` : 'No owner is waiting.' }, { name: 'Members on Soltejo', n: joined, say: `${number(sum('active'))} opened the app in the last ${activeDays} days.` },
+      { name: 'Memberships running', n: sum('paid'), say: `${number(sum('ended'))} ended and not renewed.` }, { name: 'Gym visits', n: sum('visits'), say: `In the last ${activeDays} days, at these gyms.` }]);
   }
   function gymRow(g, activeDays) {
     const more = [];
@@ -430,6 +432,15 @@
     if (e.target.value === 'all' && settings.premiumSplit) saveSplit(false);
   });
   $('split-yes').addEventListener('click', () => saveSplit(true));
+
+  // Steel light on the edge of the card under the pointer.
+  if (matchMedia('(hover: hover)').matches) $('desk').addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.card'); if (!card) return;
+    const r = card.getBoundingClientRect(); card.style.setProperty('--x', `${e.clientX - r.left}px`); card.style.setProperty('--y', `${e.clientY - r.top}px`);
+  });
+
+  // The numbers stay fresh while the page is open. Trouble is not reported here: the next tap says what is wrong.
+  setInterval(() => { if (!document.hidden && !$('desk').hidden && !$('period').hidden && !document.activeElement?.matches('.area')) choose(days).catch(() => {}); }, 180000);
 
   // Coming back to the page shows what is new.
   let last = Date.now();

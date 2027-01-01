@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://soltejo-api.onrender.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/site.css?v=d0168b7f">
-<link rel="stylesheet" href="/admin/admin.css?v=32c8f872">
+<link rel="stylesheet" href="/admin/admin.css?v=499a577b">
 </head>
 <body>
 <!-- This page holds no data and no addresses. The server decides who may read and change anything. -->
@@ -31,172 +31,222 @@
   <p class="message" id="signin-message" role="status"></p>
 </main>
 
+<svg class="sprite" aria-hidden="true"><symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z"/></symbol><symbol id="i-members" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.2 2.7 3.5 5.5"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13 6.5 5h11L20 13v6H4zM4 13h5l1.5 2.500h3L15 13h5"/></symbol><symbol id="i-gyms" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M4 9v6M20 9v6M7 12h10M2 12h2M20 12h2"/></symbol><symbol id="i-premium" viewBox="0 0 24 24"><path d="M12 3.500l2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/></symbol><symbol id="i-website" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.300L20 9.300M20 4v5.300h-5.3"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M16.5 8.5 20 12l-3.5 3.5"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3zM12 10v4.500M12 17v.5"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol></svg>
 <div id="desk" hidden>
-  <header class="bar">
+  <header class="side">
     <a class="word" href="/"><img src="/assets/logo.webp" width="94" height="132" alt="">Soltejo</a>
-    <button class="link" type="button" id="sign-out">Sign out</button>
+    <nav id="views" aria-label="Parts of this page">
+      <a href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+      <a href="#members"><svg class="icon" aria-hidden="true"><use href="#i-members"/></svg>Members</a>
+      <a href="#inbox"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox <span id="badge-inbox"></span></a>
+      <a href="#gyms"><svg class="icon" aria-hidden="true"><use href="#i-gyms"/></svg>Gyms <span id="badge-gyms"></span></a>
+      <a href="#premium"><svg class="icon" aria-hidden="true"><use href="#i-premium"/></svg>Premium <span id="badge-premium"></span></a>
+      <a href="#website"><svg class="icon" aria-hidden="true"><use href="#i-website"/></svg>Website</a>
+      <a href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+    </nav>
+    <button class="out" type="button" id="sign-out"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Sign out</button>
   </header>
-  <nav id="views" aria-label="Parts of this page">
-    <a href="#overview">Overview</a>
-    <a href="#members">Members</a>
-    <a href="#inbox">Inbox <span id="badge-inbox"></span></a>
-    <a href="#gyms">Gyms <span id="badge-gyms"></span></a>
-    <a href="#premium">Premium <span id="badge-premium"></span></a>
-    <a href="#website">Website</a>
-    <a href="#settings">Settings</a>
-  </nav>
   <main>
     <div class="period" id="period">
-      <div class="tabs small" id="ranges" role="group" aria-label="Show the last">
+      <p class="quiet" id="updated"></p>
+      <p class="live" id="live" hidden></p>
+      <div class="tabs" id="ranges" role="group" aria-label="Show the last">
         <button type="button" data-days="7" aria-pressed="false">7 days</button>
         <button type="button" data-days="30" aria-pressed="true">30 days</button>
         <button type="button" data-days="90" aria-pressed="false">90 days</button>
       </div>
-      <p class="quiet"><span id="updated"></span> <button class="link" type="button" id="refresh">Refresh</button></p>
+      <button class="round" type="button" id="refresh" aria-label="Refresh" aria-describedby="updated"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     </div>
     <p class="message" id="message" role="status"></p>
 
     <section class="view" id="overview" aria-labelledby="headline">
       <h1 id="headline" tabindex="-1">Overview</h1>
       <p class="lead" id="lead"></p>
-      <h2>Waiting for you</h2>
-      <ul class="todo" id="todo"></ul>
-      <div id="use">
-        <h2 id="use-title">People who used the app each day</h2>
-        <p class="key"><span class="used">Used the app</span><span class="trained">Trained that day</span></p>
-        <div class="chart" id="use-chart" role="group" aria-labelledby="use-title"></div>
-        <p class="ends quiet" aria-hidden="true"><span id="use-first"></span><span>Today</span></p>
-        <p id="use-readout" aria-live="polite"></p>
-        <dl class="totals" id="figures"></dl>
-        <h2>Worth knowing</h2>
-        <ul class="todo" id="notes"></ul>
-        <details><summary>All days as a table</summary><table><thead><tr><th scope="col">Day</th><th scope="col">Used the app</th><th scope="col">Trained</th></tr></thead><tbody id="use-table"></tbody></table></details>
-        <p class="quiet">Your own account counts too. Someone who deletes their account disappears from every number, also from past days.</p>
+      <div class="board">
+        <div class="card hero w8 numbers">
+          <h2 id="use-title">People who used the app</h2>
+          <p class="big"><strong id="use-total"></strong><span id="use-change"></span></p>
+          <p class="key"><span class="used">Used the app</span><span class="trained">Trained that day</span></p>
+          <div class="area" id="use-chart" role="group" tabindex="0" aria-labelledby="use-title" aria-describedby="use-readout"></div>
+          <p class="quiet readout" id="use-readout" aria-live="polite"></p>
+        </div>
+        <div class="card w4">
+          <h2>Waiting for you</h2>
+          <ul class="todo" id="todo"></ul>
+        </div>
+        <dl class="figures numbers" id="figures"></dl>
+        <div class="card w4 numbers">
+          <h2>Who trained</h2>
+          <div class="plate" id="plate"></div>
+          <p class="quiet" id="plate-say"></p>
+        </div>
+        <div class="card w8 numbers">
+          <h2 id="times-title">When they train</h2>
+          <p class="quiet" id="times-say"></p>
+          <div class="heat" id="heat" role="img" aria-labelledby="times-title times-say"></div>
+          <p class="quiet readout" id="heat-readout"></p>
+        </div>
+        <div class="card w12 numbers">
+          <h2>Worth knowing</h2>
+          <ul class="todo two" id="notes"></ul>
+          <details><summary>All days as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Used the app</th><th scope="col">Trained</th></tr></thead><tbody id="use-table"></tbody></table></div></details>
+          <p class="quiet">Your own account counts too. Someone who deletes their account disappears from every number, also from past days.</p>
+        </div>
       </div>
     </section>
 
     <section class="view" id="members" aria-labelledby="members-title" hidden>
       <h1 id="members-title" tabindex="-1">Members</h1>
       <p class="lead" id="members-lead"></p>
-      <div id="members-body">
-        <h2>How far members get</h2>
-        <p class="quiet" id="steps-say"></p>
-        <ul class="bars wide" id="steps"></ul>
-        <h2>Do new members come back?</h2>
-        <p class="quiet">Each row is everyone who joined in that week. The other columns count who used the app again that many weeks later. “Later” means they have not been members for that long yet.</p>
-        <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Week from</th><th scope="col">People</th><th scope="col">1 week later</th><th scope="col">2 weeks</th><th scope="col">3 weeks</th><th scope="col">4 weeks</th></tr></thead><tbody id="weeks"></tbody></table></div>
-        <h2>What they use</h2>
-        <p class="quiet" id="did-say"></p>
-        <ul class="bars wide" id="did"></ul>
-        <h2>When they train</h2>
-        <p class="quiet" id="times-say"></p>
-        <div class="pair">
-          <div><h3 id="hours-title">Time of day</h3><div class="chart low" id="hours" role="img" aria-labelledby="hours-title times-say"></div><p class="ends quiet" aria-hidden="true"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></p></div>
-          <div><h3 id="weekdays-title">Day of the week</h3><div class="chart low" id="weekdays" role="img" aria-labelledby="weekdays-title times-say"></div><p class="ends quiet even" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p></div>
+      <div class="board numbers">
+        <div class="card w12">
+          <h2>How far members get</h2>
+          <p class="quiet" id="steps-say"></p>
+          <ol class="funnel" id="steps"></ol>
         </div>
-        <div class="pair">
-          <div><h2>Last time they used the app</h2><ul class="bars" id="last-used"></ul></div>
-          <div><h2>App versions in use</h2><ul class="bars" id="versions"></ul></div>
+        <div class="card w8">
+          <h2>Do new members come back?</h2>
+          <p class="quiet">Each row is everyone who joined in that week. The other columns count who used the app again that many weeks later. “Later” means they have not been members for that long yet.</p>
+          <div class="scroll"><table class="grid"><thead><tr><th scope="col">Week from</th><th scope="col">People</th><th scope="col">1 week later</th><th scope="col">2 weeks</th><th scope="col">3 weeks</th><th scope="col">4 weeks</th></tr></thead><tbody id="weeks"></tbody></table></div>
         </div>
-        <p class="quiet">This page shows counts, never who somebody is or what they trained, ate or weigh.</p>
+        <div class="stack w4">
+          <div class="card">
+            <h2>Last time they used the app</h2>
+            <div class="ring" id="last-used"></div>
+          </div>
+          <div class="card">
+            <h2>App versions in use</h2>
+            <ul class="bars" id="versions"></ul>
+          </div>
+        </div>
+        <div class="card w12">
+          <h2>What they use</h2>
+          <p class="quiet" id="did-say"></p>
+          <ul class="bars wide two" id="did"></ul>
+        </div>
+        <p class="quiet w12">This page shows counts, never who somebody is or what they trained, ate or weigh.</p>
       </div>
     </section>
 
     <section class="view" id="inbox" aria-labelledby="inbox-title" hidden>
       <h1 id="inbox-title" tabindex="-1">Inbox</h1>
-      <h2>Requests for the beta</h2>
-      <div class="tabs" id="tabs" role="group" aria-label="Show">
-        <button type="button" data-tab="pending" aria-pressed="true">Waiting <span></span></button>
-        <button type="button" data-tab="approved" aria-pressed="false">Approved <span></span></button>
-        <button type="button" data-tab="declined" aria-pressed="false">Declined <span></span></button>
-      </div>
-      <ul class="people" id="people"></ul>
-      <h2 id="messages">Messages from the website</h2>
-      <div class="tabs" id="message-tabs" role="group" aria-label="Show messages">
-        <button type="button" data-tab="new" aria-pressed="true">New <span></span></button>
-        <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
-      </div>
-      <ul class="people" id="message-list"></ul>
-      <div id="feedback">
-        <h2>Written inside the app</h2>
-        <p class="quiet">Feedback and complaints from members. A complaint has to be marked as seen within 24 hours and answered within 15 days. The member reads your answer in the app.</p>
-        <div class="tabs" id="feedback-tabs" role="group" aria-label="Show what members wrote">
-          <button type="button" data-tab="open" aria-pressed="true">Open <span></span></button>
-          <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
+      <div class="board top">
+        <div class="card w6">
+          <h2>Requests for the beta</h2>
+          <div class="tabs" id="tabs" role="group" aria-label="Show">
+            <button type="button" data-tab="pending" aria-pressed="true">Waiting <span></span></button>
+            <button type="button" data-tab="approved" aria-pressed="false">Approved <span></span></button>
+            <button type="button" data-tab="declined" aria-pressed="false">Declined <span></span></button>
+          </div>
+          <ul class="people" id="people"></ul>
         </div>
-        <ul class="people" id="feedback-list"></ul>
+        <div class="stack w6">
+          <div class="card" id="messages">
+            <h2>Messages from the website</h2>
+            <div class="tabs" id="message-tabs" role="group" aria-label="Show messages">
+              <button type="button" data-tab="new" aria-pressed="true">New <span></span></button>
+              <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
+            </div>
+            <ul class="people" id="message-list"></ul>
+          </div>
+          <div class="card" id="feedback">
+            <h2>Written inside the app</h2>
+            <p class="quiet">A complaint has to be marked as seen within 24 hours and answered within 15 days. The member reads your answer in the app.</p>
+            <div class="tabs" id="feedback-tabs" role="group" aria-label="Show what members wrote">
+              <button type="button" data-tab="open" aria-pressed="true">Open <span></span></button>
+              <button type="button" data-tab="done" aria-pressed="false">Done <span></span></button>
+            </div>
+            <ul class="people" id="feedback-list"></ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="view" id="gyms" aria-labelledby="gyms-title" hidden>
       <h1 id="gyms-title" tabindex="-1">Gyms</h1>
       <p class="lead" id="gyms-sum"></p>
-      <h2>Registered gyms</h2>
-      <ul class="people" id="gym-list"></ul>
-      <p class="quiet" id="gyms-help">“Members on Soltejo” are people who joined the gym in the app with their own account. Someone who joined two gyms counts at both. Each owner sees the same people in their app, plus those they added by hand.</p>
-      <div id="leads">
-        <h2>Gyms to talk to next</h2>
-        <p class="quiet">Your members already train here, but the gym is not registered. Start with the one at the top.</p>
-        <ul class="people" id="lead-list"></ul>
+      <div class="board top">
+        <dl class="figures" id="gym-figures"></dl>
+        <div class="card w7">
+          <h2>Registered gyms</h2>
+          <ul class="people" id="gym-list"></ul>
+          <p class="quiet" id="gyms-help">“Members on Soltejo” are people who joined the gym in the app with their own account. Someone who joined two gyms counts at both. Each owner sees the same people in their app, plus those they added by hand.</p>
+        </div>
+        <div class="card w5" id="leads">
+          <h2>Gyms to talk to next</h2>
+          <p class="quiet">Your members already train here, but the gym is not registered. Start with the one at the top.</p>
+          <ul class="bars wide" id="lead-list"></ul>
+        </div>
       </div>
     </section>
 
     <section class="view" id="premium" aria-labelledby="premium-title" hidden>
       <h1 id="premium-title" tabindex="-1">Premium</h1>
-      <h2 id="wish-count"></h2>
-      <div class="fields" id="wish-day" hidden>
-        <div><label for="wish-until">Give it until</label><input id="wish-until" type="date"></div>
-      </div>
-      <ul class="people" id="wish-list" aria-labelledby="wish-count"></ul>
-      <p class="message" id="wish-message" role="status"></p>
-      <h2>Give Premium to someone yourself</h2>
-      <p class="quiet">Your own account always has Premium. Everybody else has it when you approve their request or add them here. It ends by itself after the last day, or when you take it back.</p>
-      <form id="premium-form">
-        <div class="fields">
-          <div><label for="premium-email">Email address they use in the app</label><input id="premium-email" type="email" list="premium-known" required maxlength="254" autocomplete="off"></div>
-          <div><label for="premium-until">Last day</label><input id="premium-until" type="date" required></div>
-          <button class="pill" type="submit">Give free Premium</button>
+      <div class="board top">
+        <div class="card w7">
+          <h2 id="wish-count"></h2>
+          <div class="fields one" id="wish-day" hidden>
+            <div><label for="wish-until">Give it until</label><input id="wish-until" type="date"></div>
+          </div>
+          <ul class="people" id="wish-list" aria-labelledby="wish-count"></ul>
+          <p class="message" id="wish-message" role="status"></p>
         </div>
-        <datalist id="premium-known"></datalist>
-      </form>
-      <p class="message" id="premium-message" role="status"></p>
-      <h2 id="premium-count"></h2>
-      <ul class="people" id="premium-list" aria-labelledby="premium-count"></ul>
-      <div id="premium-all" hidden>
-        <p class="quiet">On launch day, take back every gift at once. Nobody loses their workouts or past visits. People with more than 2 saved gyms keep their first 2.</p>
+        <div class="card w5">
+          <h2>Give Premium to someone yourself</h2>
+          <p class="quiet">Your own account always has Premium. Everybody else has it when you approve their request or add them here. It ends by itself after the last day, or when you take it back.</p>
+          <form id="premium-form">
+            <label for="premium-email">Email address they use in the app</label><input id="premium-email" type="email" list="premium-known" required maxlength="254" autocomplete="off">
+            <label for="premium-until">Last day</label><input id="premium-until" type="date" required>
+            <button class="pill" type="submit">Give free Premium</button>
+            <datalist id="premium-known"></datalist>
+          </form>
+          <p class="message" id="premium-message" role="status"></p>
+        </div>
+        <div class="card w12">
+          <h2 id="premium-count"></h2>
+          <ul class="people" id="premium-list" aria-labelledby="premium-count"></ul>
+          <div id="premium-all" hidden>
+            <p class="quiet">On launch day, take back every gift at once. Nobody loses their workouts or past visits. People with more than 2 saved gyms keep their first 2.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="view" id="website" aria-labelledby="website-title" hidden>
       <h1 id="website-title" tabindex="-1">Website</h1>
       <p class="lead" id="website-lead"></p>
-      <dl class="totals">
-        <div><dt>Visitors</dt><dd id="t-visitors"></dd></div>
-        <div><dt>Visitors today</dt><dd id="t-today"></dd></div>
-        <div><dt>Pages opened</dt><dd id="t-views"></dd></div>
-        <div><dt>Requests for access</dt><dd id="t-requests"></dd></div>
-      </dl>
-      <h2 id="chart-title">Visitors each day</h2>
-      <div class="chart" id="chart" role="group" aria-labelledby="chart-title"></div>
-      <p class="ends quiet" aria-hidden="true"><span id="first-day"></span><span>Today</span></p>
-      <p id="readout" aria-live="polite"></p>
-      <div class="lists">
-        <div><h3>Where they came from</h3><ul class="bars" id="sources"></ul></div>
-        <div><h3>Pages opened</h3><ul class="bars" id="pages"></ul></div>
-        <div><h3>Seen on</h3><ul class="bars" id="devices"></ul></div>
-      </div>
-      <details><summary>All days as a table</summary><table><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Pages opened</th><th scope="col">Requests</th></tr></thead><tbody id="table"></tbody></table></details>
-      <p class="quiet">A person counts once a day, so someone who comes back on two days counts twice. Visits from this browser are not counted.</p>
-      <div id="asked"><h2>From asking to joining</h2>
-        <p class="quiet">Everyone who asked for the beta in this period.</p>
-        <ul class="bars wide" id="asked-steps"></ul>
+      <div class="board">
+        <dl class="figures" id="site-figures"></dl>
+        <div class="card hero w8">
+          <h2 id="chart-title">Visitors each day</h2>
+          <div class="area" id="chart" role="group" tabindex="0" aria-labelledby="chart-title" aria-describedby="readout"></div>
+          <p class="quiet readout" id="readout" aria-live="polite"></p>
+        </div>
+        <div class="card w4 numbers">
+          <h2>From asking to joining</h2>
+          <p class="quiet">Everyone who asked for the beta in this period.</p>
+          <ul class="bars wide" id="asked-steps"></ul>
+        </div>
+        <div class="card w4"><h2>Where they came from</h2><ul class="bars" id="sources"></ul></div>
+        <div class="card w4"><h2>Pages opened</h2><ul class="bars" id="pages"></ul></div>
+        <div class="card w4"><h2>Seen on</h2><div class="ring" id="devices"></div></div>
+        <div class="card w12">
+          <details><summary>All days as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Pages opened</th><th scope="col">Requests</th></tr></thead><tbody id="table"></tbody></table></div></details>
+          <p class="quiet">A person counts once a day, so someone who comes back on two days counts twice. Visits from this browser are not counted.</p>
+        </div>
       </div>
     </section>
 
     <section class="view" id="settings" aria-labelledby="settings-title" hidden>
       <h1 id="settings-title" tabindex="-1">Settings</h1>
-      <h2>Access to the app</h2>
-      <form id="link-form">
+      <div class="board top">
+        <div class="card w12 numbers">
+          <h2>Is everything running well?</h2>
+          <ul class="health" id="health-list"></ul>
+        </div>
+        <div class="card w6">
+          <h2>The app file</h2>
+          <form id="link-form">
         <label for="app-link">App link sent to approved people</label>
         <input id="app-link" type="url" required maxlength="500" placeholder="https://" pattern="https://.*">
         <p class="quiet">Paste the download link of your newest APK here. Change it when you make a new one.</p>
@@ -204,29 +254,29 @@
         <div class="row"><input id="app-runtime" type="number" inputmode="numeric" min="1" max="9999" step="1" aria-describedby="runtime-help"><button class="pill" type="submit">Save</button></div>
         <p class="quiet" id="runtime-help">Expo shows it as Runtime version on the page of the build. Members whose app has a lower number see “Update Soltejo” with this link. Leave it empty to ask nobody.</p>
       </form>
-      <fieldset id="who">
+        </div>
+        <div class="stack w6">
+          <div class="card"><fieldset id="who">
         <legend>Who can create an account in the app</legend>
         <label><input type="radio" name="who" value="approved"> Only people I approve here</label>
         <label><input type="radio" name="who" value="anyone"> Anyone who has the app</label>
         <p class="quiet">People who already have an account can always sign in.</p>
-      </fieldset>
-      <fieldset id="split">
+      </fieldset></div>
+          <div class="card"><fieldset id="split">
         <legend>What people without Premium can use</legend>
         <label><input type="radio" name="split" value="all"> Everything (while testing)</label>
         <label><input type="radio" name="split" value="free"> Only the free features</label>
         <p class="quiet">With the second one, people without Premium see a “Request this feature” button on every Premium feature, and their requests come to you under Premium on this page. Send the app update with that button first. You can switch back at any time.</p>
         <button class="pill dark" type="button" id="split-yes" hidden>Yes, start the free plan now</button>
         <p class="message" id="split-message" role="status"></p>
-      </fieldset>
-      <div id="health">
-        <h2>Is everything running well?</h2>
-        <ul class="people" id="health-list"></ul>
+      </fieldset></div>
+        </div>
       </div>
     </section>
   </main>
 </div>
 <noscript><main><p>This page needs JavaScript.</p></main></noscript>
-<script src="/admin/charts.js?v=6f422830"></script>
-<script src="/admin/admin.js?v=35c5808d"></script>
+<script src="/admin/charts.js?v=52781107"></script>
+<script src="/admin/admin.js?v=14a8daf2"></script>
 </body>
 </html>
